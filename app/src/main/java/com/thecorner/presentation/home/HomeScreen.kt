@@ -101,23 +101,32 @@ fun HomeScreen(
                         },
                     )
                 }
-                recentCards(state.summary.recentlyAdded, state.today, onCardClick)
+                recentCards("added", state.summary.recentlyAdded, state.today, onCardClick)
             }
 
             if (state.summary.recentlyUsed.isNotEmpty()) {
                 item { SectionHeader(title = stringResource(R.string.home_recently_used)) }
-                recentCards(state.summary.recentlyUsed, state.today, onCardClick)
+                recentCards("used", state.summary.recentlyUsed, state.today, onCardClick)
             }
         }
     }
 }
 
+/**
+ * Une rangée de cartes dans une section de l'accueil.
+ *
+ * La clé est préfixée par la section. Une même carte peut légitimement figurer à
+ * la fois dans « ajoutées récemment » et dans « utilisées récemment » : sans ce
+ * préfixe, la LazyColumn verrait deux fois la même clé et lèverait une exception
+ * au moment où les deux sections sont composées.
+ */
 private fun androidx.compose.foundation.lazy.LazyListScope.recentCards(
+    sectionKey: String,
     cards: List<GiftCard>,
     today: LocalDate,
     onCardClick: (String) -> Unit,
 ) {
-    items(cards, key = { it.id }) { card ->
+    items(cards, key = { "$sectionKey-${it.id}" }) { card ->
         GiftCardRow(
             card = card,
             today = today,

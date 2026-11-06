@@ -49,9 +49,32 @@ class CredentialDetectorTest {
     @Test
     fun `les suites trop courtes ou trop longues sont ignorees`() {
         val tooShort = listOf("12345678901")
-        val tooLong = listOf("12345678901234567890123")
+        val tooLong = listOf("123456789012345678901234567")
         assertThat(CardNumberDetector.detect(tooShort, normalize(tooShort))).isNull()
         assertThat(CardNumberDetector.detect(tooLong, normalize(tooLong))).isNull()
+    }
+
+    /**
+     * Cas réel : bon Carrefour, code de 23 chiffres introduit par « Code : ».
+     * Les deux hypothèses d'origine — maximum 19 chiffres, et étiquette toujours
+     * de la forme « N° de carte » — étaient fausses.
+     */
+    @Test
+    fun `code de 23 chiffres etiquete par Code deux-points`() {
+        val lines = listOf("Carrefour", "Bon n°1", "Code : 50320004318075588744847")
+        val match = CardNumberDetector.detect(lines, normalize(lines))
+        assertThat(match?.value?.filter(Char::isDigit)).isEqualTo("50320004318075588744847")
+        assertThat(match?.confidence).isEqualTo(ExtractionConfidence.HIGH)
+    }
+
+    /** « Carrefour » contient « our », pas « eur » — mais la garde doit tenir. */
+    @Test
+    fun `une mention monetaire exclut la ligne, pas un mot qui lui ressemble`() {
+        val amount = listOf("Valeur : 123456789012 EUR")
+        assertThat(CardNumberDetector.detect(amount, normalize(amount))).isNull()
+
+        val valid = listOf("Meilleur bon", "Code : 50320004318075588744847")
+        assertThat(CardNumberDetector.detect(valid, normalize(valid))).isNotNull()
     }
 
     @Test

@@ -287,4 +287,11 @@
     <string name="code_display_brightness">已将亮度调至最高，便于扫描。</string>
     <string name="code_display_unavailable">这张卡片没有保存条码。</string>
     <string name="code_display_generation_failed">无法显示该条码。</string>
+    <string name="scan_unreadable_title">无法解码图片</string>
+    <string name="scan_unreadable_body">这个文件没能解码。可以换一张 PNG 或 JPEG 截图，或者直接拍照。</string>
+    <string name="scan_unexpected_title">分析失败</string>
+    <string name="scan_unexpected_body">分析过程中出现了意外错误。可以重试，或手动录入这张卡。</string>
+    <string name="crash_title">上次崩溃（开发版）</string>
+    <string name="crash_copy">复制报告</string>
+    <string name="crash_dismiss">忽略</string>
 </resources>

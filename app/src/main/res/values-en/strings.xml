@@ -294,4 +294,11 @@
     <string name="code_display_brightness">Brightness set to maximum to help the scanner.</string>
     <string name="code_display_unavailable">No code saved for this card.</string>
     <string name="code_display_generation_failed">This code could not be displayed.</string>
+    <string name="scan_unreadable_title">Unreadable image</string>
+    <string name="scan_unreadable_body">The file could not be decoded. Try a PNG or JPEG screenshot, or take a photo.</string>
+    <string name="scan_unexpected_title">Analysis failed</string>
+    <string name="scan_unexpected_body">Something unexpected happened during analysis. You can retry or enter the card manually.</string>
+    <string name="crash_title">Previous crash (development build)</string>
+    <string name="crash_copy">Copy report</string>
+    <string name="crash_dismiss">Dismiss</string>
 </resources>

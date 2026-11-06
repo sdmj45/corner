@@ -27,7 +27,15 @@ data class CredentialMatch(
 object CardNumberDetector {
 
     private const val MIN_DIGITS = 12
-    private const val MAX_DIGITS = 19
+
+    /**
+     * 24 chiffres, et non 19.
+     *
+     * Valeur corrigée d'après un bon Carrefour réel, dont le code fait
+     * 23 chiffres. La borne précédente venait d'une supposition calquée sur les
+     * cartes bancaires ; les bons cadeaux français vont nettement plus loin.
+     */
+    private const val MAX_DIGITS = 24
 
     private val labels = listOf(
         "numero de carte",
@@ -36,15 +44,36 @@ object CardNumberDetector {
         "numero carte",
         "card number",
         "code carte",
+        "code du bon",
+        "reference",
         "numero",
+        // « Code : » tout court est la forme la plus répandue sur les bons
+        // cadeaux français. Sans étiquette de longueur suffisante le PIN ne
+        // risque rien : il fait quatre chiffres, loin du minimum de douze.
+        "code",
         "n°",
         "card no",
     )
 
-    private val excluded = listOf("€", "eur", "telephone", "tel.", "siret", "code postal")
+    private val excluded = listOf("telephone", "tel.", "siret", "code postal")
 
-    /** Suite de chiffres éventuellement séparés par espaces, tirets ou points. */
-    private val digitGroup = Regex("\\d(?:[ \\u00A0\\u202F\\-.]?\\d){11,22}")
+    /**
+     * Mention monétaire sur la ligne : c'est un montant, pas un numéro.
+     *
+     * Le test porte sur une frontière de mot, sinon « Carrefour », « Valeur » ou
+     * « meilleur » feraient écarter des lignes parfaitement valides.
+     */
+    private val currencyMention =
+        Regex("€|(?<!\\p{L})eur(?:os?)?\\b", RegexOption.IGNORE_CASE)
+
+    /**
+     * Suite de chiffres éventuellement séparés par espaces, tirets ou points.
+     *
+     * Les ancres de part et d'autre sont essentielles : sans elles, une suite de
+     * 27 chiffres verrait ses 24 premiers acceptés comme un numéro valide. Une
+     * suite trop longue doit être rejetée **entièrement**, pas tronquée.
+     */
+    private val digitGroup = Regex("(?<!\\d)\\d(?:[ \\u00A0\\u202F\\-.]?\\d){11,23}(?!\\d)")
 
     private val datePattern = Regex("\\b\\d{1,2}[/\\-.]\\d{1,2}[/\\-.]\\d{2,4}\\b")
 
@@ -54,6 +83,7 @@ object CardNumberDetector {
         lines.forEachIndexed { index, rawLine ->
             val normalized = normalizedLines.getOrElse(index) { rawLine.lowercase() }
             if (excluded.any { normalized.contains(it) }) return@forEachIndexed
+            if (currencyMention.containsMatchIn(normalized)) return@forEachIndexed
             if (datePattern.containsMatchIn(normalized)) return@forEachIndexed
 
             // Une étiquette peut être sur la ligne précédente (« N° de carte »
@@ -84,8 +114,8 @@ object CardNumberDetector {
     private fun buildScore(digitCount: Int, labelled: Boolean): Int {
         var score = 0
         if (labelled) score += 100
-        // Les longueurs les plus courantes sur les cartes cadeaux françaises.
-        if (digitCount in 16..19) score += 10
+        // Longueurs les plus courantes sur les bons et cartes cadeaux français.
+        if (digitCount in 16..24) score += 10
         score += digitCount
         return score
     }

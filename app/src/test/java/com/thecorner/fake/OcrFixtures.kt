@@ -76,6 +76,28 @@ object OcrFixtures {
         "Valable jusqu'au 01/03/2028",
     )
 
+    /**
+     * Bon cadeau Carrefour réel, tel qu'affiché par l'application du fournisseur.
+     *
+     * Trois enseignements tirés de ce cas réel :
+     * - le code fait **23 chiffres**, bien au-delà des 19 que supposait la
+     *   première version du détecteur ;
+     * - l'étiquette est un simple « Code : », pas « N° de carte » ;
+     * - ni montant ni date d'expiration n'apparaissent : ces champs doivent
+     *   rester vides et être signalés à compléter.
+     */
+    val carrefourBonReel = ocrDocumentOf(
+        "Votre commande est validée",
+        "Retrouvez vos bons à tout moment dans votre espace Mes commandes.",
+        "50320004318075588744847",
+        "Carrefour",
+        "Bon n°1",
+        "Code : 50320004318075588744847",
+        "PIN : 0501",
+        "Actions rapides",
+        "Partager la commande",
+    )
+
     val noisyTicket = ocrDocumentOf(
         "Merci de votre visite",
         "Ticket n° 00123",

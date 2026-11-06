@@ -316,4 +316,11 @@
     <string name="code_display_brightness">Luminosité au maximum pour faciliter la lecture.</string>
     <string name="code_display_unavailable">Aucun code enregistré pour cette carte.</string>
     <string name="code_display_generation_failed">Ce code n\'a pas pu être affiché.</string>
+    <string name="scan_unreadable_title">Image illisible</string>
+    <string name="scan_unreadable_body">Le fichier n\'a pas pu être décodé. Essayez une capture d\'écran au format PNG ou JPEG, ou prenez une photo.</string>
+    <string name="scan_unexpected_title">L\'analyse a échoué</string>
+    <string name="scan_unexpected_body">Une erreur inattendue s\'est produite pendant l\'analyse. Vous pouvez réessayer ou saisir la carte à la main.</string>
+    <string name="crash_title">Plantage précédent (version de développement)</string>
+    <string name="crash_copy">Copier le rapport</string>
+    <string name="crash_dismiss">Ignorer</string>
 </resources>

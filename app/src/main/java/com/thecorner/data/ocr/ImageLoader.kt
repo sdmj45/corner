@@ -35,27 +35,45 @@ class ImageLoader @Inject constructor(
 
     suspend fun load(uri: Uri, maxDimension: Int = MAX_ANALYSIS_DIMENSION): Bitmap? =
         withContext(ioDispatcher) {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            // Tout est encapsulé : un flux illisible, un format inconnu ou une
+            // balise EXIF corrompue ne doivent jamais faire tomber l'application,
+            // seulement produire « image illisible ».
+            runCatching { decode(uri, maxDimension) }.getOrNull()
+        }
+
+    private fun decode(uri: Uri, maxDimension: Int): Bitmap? {
+        // Première passe : dimensions seules.
+        //
+        // Attention : avec inJustDecodeBounds, decodeStream renvoie null **par
+        // conception** — il ne remplit que `outWidth`/`outHeight`. Le test de
+        // nullité doit donc porter sur le flux, surtout pas sur le résultat du
+        // décodage, sinon aucune image n'est jamais acceptée.
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        val boundsStream = context.contentResolver.openInputStream(uri) ?: return null
+        boundsStream.use { BitmapFactory.decodeStream(it, null, bounds) }
+
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+        // Seconde passe : décodage réel, sous-échantillonné.
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, maxDimension)
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        val decoded = context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, options)
+        } ?: return null
+
+        // L'orientation est accessoire : une capture d'écran n'a pas d'EXIF, et
+        // un fichier au format non géré lève une exception qu'on ignore ici
+        // plutôt que de perdre une image parfaitement décodée.
+        val rotation = runCatching {
             context.contentResolver.openInputStream(uri)?.use {
-                BitmapFactory.decodeStream(it, null, bounds)
-            } ?: return@withContext null
-
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
-
-            val options = BitmapFactory.Options().apply {
-                inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, maxDimension)
-                inPreferredConfig = Bitmap.Config.ARGB_8888
-            }
-            val decoded = context.contentResolver.openInputStream(uri)?.use {
-                BitmapFactory.decodeStream(it, null, options)
-            } ?: return@withContext null
-
-            val rotation = context.contentResolver.openInputStream(uri)?.use {
                 ExifInterface(it).rotationDegrees
             } ?: 0
+        }.getOrDefault(0)
 
-            if (rotation == 0) decoded else decoded.rotated(rotation)
-        }
+        return if (rotation == 0) decoded else decoded.rotated(rotation)
+    }
 
     private fun sampleSizeFor(width: Int, height: Int, maxDimension: Int): Int {
         var sample = 1

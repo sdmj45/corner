@@ -70,11 +70,12 @@ object GiftCardTextParser {
         val merchant = detectMerchant(document, normalizedText)
         val amounts = detectAmounts(lines, normalizedLines)
         val validity = ValidityPhraseParser.parse(normalizedLines, today)
-        val cardNumber = CardNumberDetector.detect(lines, normalizedLines)
-        val pin = PinDetector.detect(lines, normalizedLines, excludedValue = cardNumber?.value)
-
         val qr = scannedCodes.firstOrNull { it.format.isTwoDimensional }
         val barcode = scannedCodes.firstOrNull { !it.format.isTwoDimensional }
+
+        val cardNumber = CardNumberDetector.detect(lines, normalizedLines)
+            ?: barcodeAsCardNumber(barcode)
+        val pin = PinDetector.detect(lines, normalizedLines, excludedValue = cardNumber?.value)
 
         return GiftCardExtraction(
             merchantName = merchant?.first,
@@ -137,6 +138,32 @@ object GiftCardTextParser {
             confidence = ExtractionConfidence.LOW,
             sourceText = candidate.text.trim(),
         ) to null
+    }
+
+    /**
+     * Repli : le contenu du code-barres comme numéro de carte.
+     *
+     * Sur la plupart des bons cadeaux français, le code-barres encode exactement
+     * le numéro imprimé à côté — c'est le cas sur les bons Carrefour. Quand la
+     * reconnaissance de texte a manqué le numéro (reflet, cadrage, police), le
+     * code-barres l'a souvent lu correctement.
+     *
+     * Proposé en confiance moyenne : ce n'est vrai que la plupart du temps, pas
+     * toujours, et l'interface doit inviter à vérifier.
+     */
+    private fun barcodeAsCardNumber(
+        barcode: com.thecorner.domain.model.ocr.ScannedCode?,
+    ): com.thecorner.domain.ocr.CredentialMatch? {
+        val value = barcode?.value?.trim() ?: return null
+        val digits = value.filter(Char::isDigit)
+        // Mêmes bornes que la détection textuelle : en dehors, ce n'est
+        // vraisemblablement pas un numéro de carte.
+        if (digits.length != value.length || digits.length !in 12..24) return null
+        return CredentialMatch(
+            value = value,
+            confidence = ExtractionConfidence.MEDIUM,
+            sourceText = "code-barres",
+        )
     }
 
     // ----------------------------------------------------------------- montants

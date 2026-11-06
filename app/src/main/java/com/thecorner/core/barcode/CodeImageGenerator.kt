@@ -12,22 +12,21 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Génération des images de QR codes et codes-barres, hors ligne.
+ * Generates QR code and barcode images, offline.
  *
- * Objectif concret : l'écran du téléphone doit être lu par la douchette d'une
- * caisse. Trois conséquences sur l'implémentation :
+ * Concrete goal: the phone screen has to be read by a scanner at a till. Three
+ * consequences for the implementation:
  *
- * - **noir pur sur blanc pur**, sans anticrénelage : un lecteur laser tolère
- *   mal les pixels gris aux transitions ;
- * - **marge blanche conservée** autour du code (la « zone calme ») : sans elle
- *   beaucoup de lecteurs refusent de décoder ;
- * - **correction d'erreur élevée** pour les QR codes, afin de rester lisibles
- *   malgré les reflets sur l'écran.
+ * - **pure black on pure white**, no anti-aliasing: a laser reader copes badly
+ *   with grey pixels at the transitions;
+ * - **white margin preserved** around the code (the "quiet zone"): without it
+ *   many readers refuse to decode;
+ * - **high error correction** for QR codes, so they stay readable despite
+ *   reflections on the screen.
  *
- * Si l'encodage échoue dans le format demandé — un EAN-13 exige exactement
- * 13 chiffres avec une clé de contrôle valide — on se rabat sur Code 128, qui
- * accepte n'importe quelle chaîne alphanumérique et que tous les lecteurs de
- * caisse savent lire.
+ * If encoding fails in the requested format — an EAN-13 requires exactly 13
+ * digits with a valid check digit — we fall back to Code 128, which accepts any
+ * alphanumeric string and which every till reader can read.
  */
 @Singleton
 class CodeImageGenerator @Inject constructor() {
@@ -50,8 +49,8 @@ class CodeImageGenerator @Inject constructor() {
     }
 
     /**
-     * Devine la symbologie à partir du contenu, pour les fiches créées avant
-     * que le format ne soit enregistré (ou saisies à la main).
+     * Guesses the symbology from the content, for cards created before the
+     * format was recorded, or entered by hand.
      */
     fun inferFormat(content: String): ScannedCodeFormat {
         val digitsOnly = content.all(Char::isDigit)
@@ -113,7 +112,7 @@ class CodeImageGenerator @Inject constructor() {
     }
 
     private companion object {
-        /** Zone calme : 4 modules pour un QR, 10 pour un code linéaire. */
+        /** Quiet zone: 4 modules for a QR code, 10 for a linear one. */
         const val QR_MARGIN_MODULES = 4
         const val LINEAR_MARGIN_MODULES = 10
     }

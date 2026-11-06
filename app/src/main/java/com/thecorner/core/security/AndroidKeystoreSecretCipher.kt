@@ -14,20 +14,20 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Implémentation AES-256-GCM adossée au Android Keystore.
+ * AES-256-GCM implementation backed by the Android Keystore.
  *
- * Propriétés de sécurité obtenues :
- * - la clé est générée *dans* le Keystore et n'est jamais exposée au processus
- *   applicatif : une copie du fichier de base de données ne permet rien ;
- * - StrongBox (élément sécurisé matériel) est utilisé quand l'appareil en dispose,
- *   avec repli automatique sur le TEE sinon ;
- * - GCM fournit l'authentification : une base modifiée est détectée.
+ * Security properties obtained:
+ * - the key is generated *inside* the Keystore and is never exposed to the app
+ *   process: a copy of the database file is worth nothing on its own;
+ * - StrongBox (hardware secure element) is used when the device has one, with
+ *   automatic fallback to the TEE otherwise;
+ * - GCM provides authentication, so a modified database is detected.
  *
- * Choix assumé : la clé n'exige pas d'authentification utilisateur à chaque
- * opération. L'écriture doit en effet rester possible en arrière-plan (import OCR,
- * synchronisation, travaux planifiés). Le contrôle biométrique est appliqué à la
- * *lecture en clair* par la couche présentation ([BiometricGate]).
- * Ce compromis est documenté dans SECURITY.md.
+ * Deliberate trade-off: the key does not require user authentication on every
+ * operation, because writing must remain possible in the background (OCR
+ * import, sync, scheduled work). The biometric check is applied to *plaintext
+ * reads* by the presentation layer ([BiometricGate]).
+ * This trade-off is documented in SECURITY.md.
  */
 @Singleton
 class AndroidKeystoreSecretCipher @Inject constructor() : SecretCipher {
@@ -75,9 +75,9 @@ class AndroidKeystoreSecretCipher @Inject constructor() : SecretCipher {
         return try {
             generate(useStrongBox = true)
         } catch (_: ProviderException) {
-            // StrongBoxUnavailableException hérite de ProviderException. On attrape
-            // la classe mère : la sous-classe n'existe qu'à partir de l'API 28 et la
-            // nommer ici ferait échouer la résolution de classe sur API 26-27.
+            // StrongBoxUnavailableException extends ProviderException. We catch the
+            // parent class: the subclass only exists from API 28, and naming it here
+            // would break class resolution on API 26-27.
             generate(useStrongBox = false)
         }
     }
@@ -95,7 +95,7 @@ class AndroidKeystoreSecretCipher @Inject constructor() : SecretCipher {
             append(encoder.encodeToString(ciphertext))
         }
     } catch (e: Exception) {
-        // Le message ne contient jamais la valeur en clair.
+        // The message never contains the plaintext value.
         throw SecretCipherException("Échec du chiffrement d'un identifiant", e)
     }
 

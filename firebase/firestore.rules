@@ -1,0 +1,245 @@
+rules_version = '2';
+
+// =============================================================================
+// The Corner — règles de sécurité Firestore
+// =============================================================================
+//
+// Ces règles sont la SEULE barrière d'autorisation du projet : le plan Spark
+// n'inclut pas Cloud Functions, il n'existe donc aucun code serveur capable de
+// rattraper une erreur ici. Tout ce qui n'est pas explicitement autorisé
+// ci-dessous est refusé.
+//
+// Trois propriétés sont garanties côté serveur, c'est-à-dire indépendamment du
+// comportement de l'application — un client modifié ne peut pas les contourner :
+//
+//   1. CLOISONNEMENT — aucune lecture ni écriture hors de sa propre famille.
+//   2. JOURNAL INALTÉRABLE — une transaction ne peut être ni modifiée ni
+//      supprimée. Le solde étant une projection du journal, l'historique
+//      financier ne peut pas être réécrit, même par un appareil compromis.
+//   3. VERSION MONOTONE — une écriture dont la version n'est pas strictement
+//      supérieure à celle enregistrée est rejetée. Une copie périmée ne peut
+//      donc pas écraser une copie récente.
+//
+// Ce que ces règles NE protègent PAS, et n'ont pas à protéger : le contenu des
+// identifiants confidentiels. Les numéros de carte et les PIN arrivent déjà
+// chiffrés par la clé familiale, que le serveur ne possède pas.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------------
+    // Fonctions communes
+    // ---------------------------------------------------------------------
+
+    function signedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // L'appartenance est matérialisée par un document, pas par un champ : elle
+    // ne peut donc pas être revendiquée par la requête elle-même.
+    function isMember(familyId) {
+      return signedIn() && exists(
+        /databases/$(database)/documents/families/$(familyId)/members/$(request.auth.uid)
+      );
+    }
+
+    function isOwner(familyId) {
+      return isMember(familyId) && get(
+        /databases/$(database)/documents/families/$(familyId)/members/$(request.auth.uid)
+      ).data.role == 'owner';
+    }
+
+    function incoming() { return request.resource.data; }
+    function stored()   { return resource.data; }
+
+    // Interdit de déplacer un enregistrement vers une autre famille par une
+    // simple mise à jour de champ.
+    function familyIdMatches(familyId) {
+      return incoming().familyId == familyId;
+    }
+
+    // Empêche une copie périmée d'écraser une copie récente.
+    function versionIncreases() {
+      return incoming().version is int && incoming().version > stored().version;
+    }
+
+    function authoredByCaller() {
+      return incoming().updatedBy == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------------------
+    // /families/{familyId}
+    // ---------------------------------------------------------------------
+    match /families/{familyId} {
+
+      allow get, list: if isMember(familyId);
+
+      // Création : l'auteur se désigne lui-même. Son document de membre est
+      // écrit juste après, en deuxième requête — les règles évaluent `exists()`
+      // sur l'état déjà validé, un lot unique ne pourrait donc pas fonctionner.
+      allow create: if signedIn()
+                    && incoming().createdBy == request.auth.uid
+                    && incoming().keyMaterial.iterations is int
+                    // Refuse un paramétrage affaibli dès l'écriture : la même
+                    // borne est vérifiée côté client au déverrouillage.
+                    && incoming().keyMaterial.iterations >= 100000
+                    && incoming().keyMaterial.saltBase64 is string
+                    && incoming().keyMaterial.verifier is string;
+
+      // Le matériel de clé est immuable : le changer rendrait illisibles
+      // toutes les données déjà chiffrées par la famille.
+      allow update: if isMember(familyId)
+                    && incoming().keyMaterial == stored().keyMaterial
+                    && incoming().createdBy == stored().createdBy;
+
+      // Supprimer une famille supprimerait des données que les règles ne
+      // peuvent pas nettoyer en cascade. Se fait depuis la console.
+      allow delete: if false;
+
+      // -------------------------------------------------------------------
+      // /members/{uid}
+      // -------------------------------------------------------------------
+      match /members/{memberUid} {
+
+        allow get, list: if isMember(familyId);
+
+        // Deux voies d'entrée seulement, et dans les deux cas on ne peut
+        // inscrire que soi-même.
+        allow create: if signedIn()
+                      && memberUid == request.auth.uid
+                      && incoming().role in ['owner', 'member']
+                      && (
+                        // 1. Le fondateur rejoint la famille qu'il vient de créer.
+                        (
+                          incoming().role == 'owner'
+                          && get(/databases/$(database)/documents/families/$(familyId))
+                               .data.createdBy == request.auth.uid
+                        )
+                        // 2. Un invité présente un code valide, non expiré.
+                        || (
+                          incoming().role == 'member'
+                          && incoming().inviteCode is string
+                          && exists(/databases/$(database)/documents/invites/$(incoming().inviteCode))
+                          && get(/databases/$(database)/documents/invites/$(incoming().inviteCode))
+                               .data.familyId == familyId
+                          && get(/databases/$(database)/documents/invites/$(incoming().inviteCode))
+                               .data.expiresAt > request.time
+                        )
+                      );
+
+        // Chacun ne modifie que son propre nom affiché. Le rôle est figé :
+        // sans cela, un membre pourrait se promouvoir propriétaire.
+        allow update: if signedIn()
+                      && memberUid == request.auth.uid
+                      && incoming().role == stored().role;
+
+        // Un membre peut partir ; le propriétaire peut exclure quelqu'un.
+        // Personne ne peut retirer le propriétaire.
+        allow delete: if signedIn()
+                      && stored().role != 'owner'
+                      && (memberUid == request.auth.uid || isOwner(familyId));
+      }
+
+      // -------------------------------------------------------------------
+      // /cards/{cardId}
+      // -------------------------------------------------------------------
+      match /cards/{cardId} {
+
+        allow get, list: if isMember(familyId);
+
+        allow create: if isMember(familyId)
+                      && familyIdMatches(familyId)
+                      && authoredByCaller()
+                      && incoming().version is int
+                      && incoming().version >= 1;
+
+        allow update: if isMember(familyId)
+                      && familyIdMatches(familyId)
+                      && authoredByCaller()
+                      && versionIncreases();
+
+        // L'archivage se fait par changement de statut. Une vraie suppression
+        // passe par une pierre tombale, afin qu'elle se propage au lieu que la
+        // carte ressuscite depuis l'appareil qui ne l'a pas encore apprise.
+        allow delete: if false;
+
+        // -----------------------------------------------------------------
+        // /transactions/{transactionId} — journal en ajout seul
+        // -----------------------------------------------------------------
+        match /transactions/{transactionId} {
+
+          allow get, list: if isMember(familyId);
+
+          allow create: if isMember(familyId)
+                        && familyIdMatches(familyId)
+                        && incoming().giftCardId == cardId
+                        && incoming().recordedBy == request.auth.uid
+                        && incoming().previousBalanceMinor is int
+                        && incoming().newBalanceMinor is int
+                        && incoming().currency is string;
+
+          // L'inaltérabilité du journal est garantie ici, par le serveur, et
+          // non par une convention côté application. Une erreur se corrige en
+          // ajoutant une ligne de type CORRECTION, jamais en réécrivant.
+          allow update, delete: if false;
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // /tombstones/{cardId} — suppressions propagées
+      // -------------------------------------------------------------------
+      match /tombstones/{cardId} {
+        allow get, list: if isMember(familyId);
+        allow create: if isMember(familyId)
+                      && incoming().deletedBy == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // /invites/{inviteCode}
+    // ---------------------------------------------------------------------
+    //
+    // Le code est un aléa de 128 bits qui fait office de jeton au porteur : il
+    // doit être transmis hors application (message, oral) à la personne
+    // invitée. Le document est volontairement lisible par tout compte
+    // authentifié qui en connaît l'identifiant exact — sans quoi l'invité, qui
+    // n'est pas encore membre, ne pourrait pas s'en servir pour entrer.
+    //
+    // `list` est refusé : c'est ce qui empêche d'énumérer les invitations. Sans
+    // cette ligne, n'importe quel compte pourrait parcourir la collection et
+    // rejoindre n'importe quelle famille. C'est la règle la plus importante du
+    // fichier.
+    match /invites/{inviteCode} {
+
+      allow get: if signedIn();
+      allow list: if false;
+
+      allow create: if signedIn()
+                    && isMember(incoming().familyId)
+                    && incoming().createdBy == request.auth.uid
+                    && incoming().expiresAt is timestamp
+                    // Durée de vie bornée : une invitation oubliée cesse d'être
+                    // une porte ouverte.
+                    && incoming().expiresAt > request.time
+                    && incoming().expiresAt < request.time + duration.value(7, 'd');
+
+      allow update: if false;
+
+      // Révocable par le créateur ou par un membre de la famille visée. Un
+      // porteur du code peut de toute façon déjà entrer : rien de plus n'est
+      // concédé ici.
+      allow delete: if signedIn() && isMember(stored().familyId);
+    }
+
+    // ---------------------------------------------------------------------
+    // Refus par défaut
+    // ---------------------------------------------------------------------
+    // Toute collection ajoutée plus tard est inaccessible tant qu'une règle
+    // explicite n'a pas été écrite et relue.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

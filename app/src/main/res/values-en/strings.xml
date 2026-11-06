@@ -354,4 +354,10 @@
     <string name="settings_ai_privacy">Your card numbers, PINs and barcode contents are never sent. The assistant only receives your question; cards and amounts are computed on the device.</string>
     <string name="settings_ai_free_tier_warning">Note: Gemini free-tier terms differ from the paid tier — content sent may be used by Google to improve its products. No paid call is possible from this app.</string>
     <string name="settings_ai_get_key">Get a key at aistudio.google.com</string>
+    <string name="settings_ai_list_models">Models available for my key</string>
+    <string name="settings_ai_models_loading">Querying the service…</string>
+    <string name="settings_ai_models_none">No compatible model for this key.</string>
+    <string name="settings_ai_model_hint">API identifier, e.g. gemini-2.0-flash</string>
+    <string name="ai_error_timeout">The service did not answer in time. Try again.</string>
+    <string name="ai_error_host">Cannot reach the service. Check your connection or DNS.</string>
 </resources>

@@ -5,10 +5,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Source de temps injectable.
+ * Injectable time source.
  *
- * Toute la logique métier passe par cette interface : les tests peuvent ainsi figer
- * la date, ce qui rend déterministes les calculs d'expiration et d'archivage.
+ * All business logic goes through this interface, so tests can freeze the date
+ * and make expiration and archiving calculations deterministic.
  */
 interface AppClock {
     fun now(): Instant
@@ -21,7 +21,7 @@ class SystemAppClock(private val zoneId: ZoneId = ZoneId.systemDefault()) : AppC
     override fun zone(): ZoneId = zoneId
 }
 
-/** Horloge figée, destinée aux tests. */
+/** Frozen clock, for tests. */
 class FixedAppClock(
     private var instant: Instant,
     private val zoneId: ZoneId = ZoneId.of("Europe/Paris"),

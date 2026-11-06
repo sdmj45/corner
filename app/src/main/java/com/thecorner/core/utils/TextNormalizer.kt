@@ -4,15 +4,15 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * Normalisation de texte, partagée par la recherche en base et l'analyse OCR.
+ * Text normalisation, shared by database search and OCR analysis.
  *
- * Indispensable en français : « Décathlon », « decathlon » et « DÉCATHLON »
- * doivent se comporter identiquement. Les diacritiques sont retirés par une
- * décomposition Unicode NFD suivie de la suppression des marques combinantes.
+ * Essential in French: "Décathlon", "decathlon" and "DÉCATHLON" must behave
+ * identically. Diacritics are stripped by an NFD Unicode decomposition followed
+ * by removal of the combining marks.
  *
- * Les apostrophes typographiques (’) sont ramenées à l'apostrophe simple : l'OCR
- * les produit de façon imprévisible selon la police, et « L’Occitane » doit
- * correspondre à « L'Occitane ».
+ * Typographic apostrophes are folded to the plain apostrophe: OCR produces them
+ * unpredictably depending on the font, and "L'Occitane" written either way must
+ * match.
  */
 object TextNormalizer {
 
@@ -26,10 +26,10 @@ object TextNormalizer {
             .replace('ʼ', '\'')
             .lowercase(Locale.ROOT)
 
-    /** Comme [normalize], mais ramène aussi les espaces multiples à un seul. */
+    /** Like [normalize], but also collapses runs of whitespace into one space. */
     fun normalizeCollapsed(value: String): String =
         normalize(value).replace(collapsibleSpaces, " ").trim()
 
-    /** Ne conserve que les chiffres. Utile pour comparer des numéros de carte. */
+    /** Keeps digits only. Useful for comparing card numbers. */
     fun digitsOnly(value: String): String = value.filter { it.isDigit() }
 }

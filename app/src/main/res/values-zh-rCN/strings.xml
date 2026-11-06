@@ -347,4 +347,10 @@
     <string name="settings_ai_privacy">你的卡号、PIN 码和条码内容绝不会被发送。助手只收到你的问题；卡片和金额都在本机计算。</string>
     <string name="settings_ai_free_tier_warning">注意：Gemini 免费层的条款与付费层不同——发送的内容可能被 Google 用于改进其产品。本应用不可能产生任何付费调用。</string>
     <string name="settings_ai_get_key">前往 aistudio.google.com 申请密钥</string>
+    <string name="settings_ai_list_models">查看我的密钥可用的模型</string>
+    <string name="settings_ai_models_loading">正在查询服务…</string>
+    <string name="settings_ai_models_none">该密钥没有可用的兼容模型。</string>
+    <string name="settings_ai_model_hint">API 标识符，例如 gemini-2.0-flash</string>
+    <string name="ai_error_timeout">服务响应超时，请重试。</string>
+    <string name="ai_error_host">无法连接到服务，请检查网络或 DNS。</string>
 </resources>

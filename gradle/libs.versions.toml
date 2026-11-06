@@ -33,6 +33,29 @@ mlkitBarcode = "17.3.0"
 zxing = "3.5.4"
 exifinterface = "1.4.2"
 
+# --- Phase 4 : partage familial ---
+# Plan Spark (gratuit, sans compte de facturation) : Authentication et
+# Firestore uniquement. Ni Cloud Functions ni Cloud Storage, qui exigent
+# désormais le plan Blaze — toute l'autorisation passe donc par les règles
+# de sécurité Firestore, sans aucun code serveur.
+# Dernière BoM dont les artefacts restent lisibles par le compilateur Kotlin
+# embarqué dans AGP 9.5.1 (2.2.10, qui lit les métadonnées jusqu'à 2.2).
+#
+#   firebase-auth 25.0.0  -> métadonnées 2.4  (refusé)
+#   firebase-auth 24.2.0  -> métadonnées 2.3  (refusé)
+#   firebase-auth 24.0.1  -> métadonnées 2.1  (BoM 34.12.0, retenu)
+#
+# Même cause que la version figée de kotlinx-serialization plus haut. AGP 9.5.1
+# étant la dernière version publiée, il n'existe aujourd'hui aucun moyen
+# d'utiliser une BoM plus récente sans désactiver la vérification des
+# métadonnées — ce que nous refusons de faire sur la bibliothèque qui porte
+# l'authentification.
+#
+# À revoir dès qu'un AGP embarquant Kotlin 2.3+ est publié : relever alors la
+# BoM, car firebase-auth reçoit des correctifs de sécurité.
+firebaseBom = "34.12.0"
+googleServices = "4.5.0"
+
 junit = "4.13.2"
 truth = "1.4.5"
 turbine = "1.2.1"
@@ -89,6 +112,10 @@ mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition"
 mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "mlkitBarcode" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
+firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
+
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
@@ -106,3 +133,4 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 room = { id = "androidx.room", version.ref = "room" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }

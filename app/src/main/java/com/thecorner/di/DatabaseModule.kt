@@ -24,13 +24,13 @@ object DatabaseModule {
             CornerDatabase::class.java,
             CornerDatabase.DATABASE_NAME,
         )
-            // Les clés étrangères garantissent qu'aucune transaction ne survit
-            // orpheline à la suppression définitive d'une carte.
+            // Foreign keys guarantee that no transaction outlives, orphaned,
+            // the permanent deletion of its card.
             .setJournalMode(androidx.room.RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .addMigrations(*CornerDatabase.ALL_MIGRATIONS)
-            // Aucun fallbackToDestructiveMigration : perdre les cartes de la famille
-            // lors d'une mise à jour serait inacceptable. Chaque évolution de schéma
-            // devra fournir une migration explicite et testée.
+            // No fallbackToDestructiveMigration: losing the family's cards during
+            // an update would be unacceptable. Every schema change must ship an
+            // explicit, tested migration.
             .build()
 
     @Provides

@@ -6,11 +6,11 @@ import android.content.Context
 import androidx.core.content.getSystemService
 
 /**
- * Déclaration des canaux de notification.
+ * Declares the notification channels.
  *
- * Trois canaux distincts, pour que l'utilisateur puisse désactiver finement ce qui
- * le dérange sans perdre les alertes importantes. L'application reste volontairement
- * discrète : aucune notification promotionnelle, aucun rappel quotidien.
+ * Three separate channels, so the user can switch off precisely what bothers
+ * them without losing the important alerts. The app stays deliberately quiet:
+ * no promotional notifications, no daily nagging.
  */
 object NotificationChannels {
 

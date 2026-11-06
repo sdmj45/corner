@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -133,6 +134,12 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.biometric)
+
+    // Phase 4 : partage familial. La BoM aligne les versions entre elles ;
+    // les artefacts ci-dessous n'ont donc volontairement pas de version.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
 
     // Phase 2 : caméra, OCR local et codes
     implementation(libs.androidx.camera.core)

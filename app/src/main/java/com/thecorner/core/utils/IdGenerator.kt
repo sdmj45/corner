@@ -3,11 +3,11 @@ package com.thecorner.core.utils
 import java.util.UUID
 
 /**
- * Générateur d'identifiants injectable.
+ * Injectable identifier generator.
  *
- * Les identifiants sont des UUID v4 générés localement : ils restent valables hors
- * ligne et permettent une synchronisation idempotente (un même enregistrement envoyé
- * deux fois ne crée pas de doublon).
+ * Identifiers are v4 UUIDs generated locally: they stay valid offline and make
+ * synchronisation idempotent — sending the same record twice does not create a
+ * duplicate.
  */
 fun interface IdGenerator {
     fun newId(): String

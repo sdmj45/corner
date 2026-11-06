@@ -6,10 +6,10 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /**
- * Devises supportées.
+ * Supported currencies.
  *
- * Le modèle est conçu pour accepter d'autres devises plus tard : seule l'énumération
- * doit être étendue, aucune logique métier ne suppose l'euro.
+ * The model is built to accept other currencies later: only this enum needs
+ * extending, since no business logic assumes the euro.
  */
 enum class CurrencyCode(val isoCode: String, val fractionDigits: Int) {
     EUR("EUR", 2),
@@ -30,12 +30,12 @@ enum class CurrencyCode(val isoCode: String, val fractionDigits: Int) {
 }
 
 /**
- * Montant monétaire exact.
+ * An exact monetary amount.
  *
- * Règle non négociable du projet : **aucun montant n'est jamais représenté par un Double**.
- * Les flottants binaires ne peuvent pas représenter 0,10 € exactement ; une suite
- * d'opérations produirait des soldes faux (p. ex. 100,00 - 35,00 = 64,99999999999999).
- * Tout est stocké en unités mineures (centimes) dans un [Long].
+ * Non-negotiable project rule: **no amount is ever represented by a Double**.
+ * Binary floats cannot represent 0.10 EUR exactly, and a sequence of operations
+ * would produce wrong balances (e.g. 100.00 - 35.00 = 64.99999999999999).
+ * Everything is stored as minor units (cents) in a [Long].
  */
 data class Money(
     val minorUnits: Long,
@@ -68,7 +68,7 @@ data class Money(
     fun toBigDecimal(): BigDecimal =
         BigDecimal.valueOf(minorUnits).movePointLeft(currency.fractionDigits)
 
-    /** Formatage localisé (par défaut : français). */
+    /** Localised formatting; French by default. */
     fun format(locale: Locale = Locale.FRANCE): String {
         val format = NumberFormat.getCurrencyInstance(locale).apply {
             this.currency = java.util.Currency.getInstance(this@Money.currency.isoCode)
@@ -90,7 +90,7 @@ data class Money(
         fun ofMinor(minorUnits: Long, currency: CurrencyCode = CurrencyCode.DEFAULT) =
             Money(minorUnits, currency)
 
-        /** Conversion exacte depuis une valeur décimale (jamais depuis un Double). */
+        /** Exact conversion from a decimal value — never from a Double. */
         fun ofMajor(major: BigDecimal, currency: CurrencyCode = CurrencyCode.DEFAULT): Money =
             Money(
                 minorUnits = major.setScale(currency.fractionDigits, RoundingMode.HALF_UP)
@@ -103,9 +103,9 @@ data class Money(
             ofMajor(BigDecimal(major), currency)
 
         /**
-         * Analyse une saisie utilisateur française ou anglaise : "12,50", "12.50",
-         * "1 234,56", "1.234,56", "12,50 €", "€12.50".
-         * Retourne null si la saisie n'est pas interprétable sans ambiguïté.
+         * Parses French or English user input: "12,50", "12.50", "1 234,56",
+         * "1.234,56", "12,50 €", "€12.50".
+         * Returns null when the input cannot be read unambiguously.
          */
         fun parseUserInput(raw: String, currency: CurrencyCode = CurrencyCode.DEFAULT): Money? {
             val cleaned = raw.trim()
@@ -130,8 +130,8 @@ data class Money(
                     }
                 lastComma >= 0 -> {
                     val decimals = cleaned.length - lastComma - 1
-                    // "1,234" est ambigu : traité comme séparateur de milliers uniquement
-                    // si exactement 3 chiffres suivent ET qu'il n'y a pas d'autre virgule.
+                    // "1,234" is ambiguous: treated as a thousands separator only
+                    // if exactly 3 digits follow AND there is no other comma.
                     if (decimals == 3 && cleaned.count { it == ',' } == 1 && lastComma > 0) {
                         cleaned.replace(",", "")
                     } else {

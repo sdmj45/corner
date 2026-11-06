@@ -66,6 +66,11 @@ class GeminiAiProvider @Inject constructor(
             schema = validitySchema(),
         ) { text -> json.decodeFromString<AiValidityReading>(text) }
 
+    override suspend fun listModels(): AiOutcome<List<String>> {
+        val apiKey = keyStore.read() ?: return AiOutcome.Failure(AiError.NotConfigured)
+        return client.listModels(apiKey)
+    }
+
     private suspend fun <T> call(
         systemInstruction: String,
         userPrompt: String,

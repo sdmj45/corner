@@ -21,9 +21,9 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * La couche présentation ne connaît que les interfaces du domaine : remplacer
- * l'implémentation locale par une implémentation synchronisée (phase 4) ne
- * nécessitera aucune modification des écrans.
+ * The presentation layer only ever sees domain interfaces: swapping the local
+ * implementation for a synchronised one (phase 4) requires no change to any
+ * screen.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -54,8 +54,8 @@ abstract class RepositoryModule {
     abstract fun bindCardImageRepository(impl: CardImageStore): CardImageRepository
 
     /**
-     * Unique fournisseur d'assistance. L'interface existe pour que
-     * l'application fonctionne sans lui, pas pour en accueillir plusieurs.
+     * The single assistant provider. The interface exists so the application
+     * can work without one, not so it can host several.
      */
     @Binds
     @Singleton

@@ -16,6 +16,8 @@ local.properties
 
 # ---- Secrets : ne JAMAIS committer ----
 google-services.json
+# Fichiers Firebase déposés temporairement avant placement par build type.
+gs-*.json
 secrets.properties
 *.api_key
 

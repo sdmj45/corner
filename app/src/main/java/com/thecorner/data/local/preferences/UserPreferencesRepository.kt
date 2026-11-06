@@ -42,6 +42,14 @@ class UserPreferencesRepository @Inject constructor(
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val AI_ENABLED = booleanPreferencesKey("ai_enabled")
         val AI_MODEL = stringPreferencesKey("ai_model")
+
+        // Clé familiale scellée par le magasin de clés de l'appareil. Ce qui
+        // est stocké ici est une enveloppe chiffrée, jamais la clé elle-même.
+        val FAMILY_KEY_ENVELOPE = stringPreferencesKey("family_key_envelope")
+
+        // Famille à laquelle l'enveloppe appartient : empêche d'appliquer la
+        // clé d'une famille aux données d'une autre après un changement.
+        val FAMILY_KEY_OWNER = stringPreferencesKey("family_key_owner")
     }
 
     val preferences: Flow<UserPreferences> = context.dataStore.data.map(::toPreferences)
@@ -97,7 +105,52 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setAiEnabled(enabled: Boolean) = edit { it[Keys.AI_ENABLED] = enabled }
 
-    suspend fun setAiModel(model: String) = edit { it[Keys.AI_MODEL] = model.trim().take(80) }
+    /**
+     * Enregistre l'identifiant du modèle, en le ramenant à la forme attendue
+     * par l'API.
+     *
+     * Le site de Google affiche « Gemini 2.0 Flash » alors que l'API attend
+     * « gemini-2.0-flash ». Recopier le nom affiché est l'erreur naturelle, et
+     * elle produit un 404 déroutant. On normalise donc au lieu de reprocher.
+     */
+    suspend fun setAiModel(model: String) = edit {
+        it[Keys.AI_MODEL] = normalizeModelName(model)
+    }
+
+    private fun normalizeModelName(raw: String): String = raw
+        .trim()
+        .removePrefix("models/")
+        .lowercase(java.util.Locale.ROOT)
+        .replace(Regex("\\s+"), "-")
+        .take(80)
+
+    // --- Clé familiale scellée (phase 4) ---
+    //
+    // Volontairement hors de [UserPreferences] : ces valeurs ne sont pas des
+    // préférences d'affichage, et rien ne doit les exposer par inadvertance à
+    // la couche présentation.
+
+    /** Enveloppe chiffrée de la clé familiale, ou null si l'appareil est verrouillé. */
+    suspend fun sealedFamilyKey(): SealedFamilyKey? = withContext(ioDispatcher) {
+        val prefs = context.dataStore.data.first()
+        val envelope = prefs[Keys.FAMILY_KEY_ENVELOPE] ?: return@withContext null
+        val owner = prefs[Keys.FAMILY_KEY_OWNER] ?: return@withContext null
+        SealedFamilyKey(envelope = envelope, familyId = owner)
+    }
+
+    suspend fun storeSealedFamilyKey(sealed: SealedFamilyKey) = edit {
+        it[Keys.FAMILY_KEY_ENVELOPE] = sealed.envelope
+        it[Keys.FAMILY_KEY_OWNER] = sealed.familyId
+    }
+
+    suspend fun clearSealedFamilyKey() = edit {
+        it.remove(Keys.FAMILY_KEY_ENVELOPE)
+        it.remove(Keys.FAMILY_KEY_OWNER)
+    }
+
+    suspend fun setFamilyId(familyId: String) = edit { it[Keys.FAMILY_ID] = familyId }
+
+    suspend fun setMemberId(memberId: String) = edit { it[Keys.MEMBER_ID] = memberId }
 
     private suspend fun edit(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
         withContext(ioDispatcher) { context.dataStore.edit(block) }
@@ -120,3 +173,17 @@ class UserPreferencesRepository @Inject constructor(
         aiModel = prefs[Keys.AI_MODEL].orEmpty(),
     )
 }
+
+/**
+ * Clé familiale telle qu'elle est conservée au repos : chiffrée par le magasin
+ * de clés de l'appareil, accompagnée de la famille à laquelle elle appartient.
+ *
+ * Deux protections se superposent volontairement. La phrase secrète protège
+ * les données vis-à-vis du serveur ; le magasin de clés les protège vis-à-vis
+ * de quiconque obtiendrait le fichier de préférences de l'appareil. Perdre
+ * l'une ne suffit pas à lire les cartes.
+ */
+data class SealedFamilyKey(
+    val envelope: String,
+    val familyId: String,
+)

@@ -1,8 +1,8 @@
 package com.thecorner.core.utils
 
 /**
- * Erreur métier identifiée. Chaque cas correspond à un message utilisateur
- * traduisible ; aucune de ces erreurs ne contient de donnée confidentielle.
+ * An identified business error. Each case maps to a translatable user-facing
+ * message; none of them carries confidential data.
  */
 sealed interface DomainError {
     data object CardNotFound : DomainError
@@ -18,22 +18,22 @@ sealed interface DomainError {
     data object ActivationDateRequired : DomainError
     data object InvalidValidityRule : DomainError
 
-    // --- Analyse d'image (phase 2) ---
-    /** L'image n'a pas pu être lue ou décodée (fichier absent, format inconnu). */
+    // --- Image analysis (phase 2) ---
+    /** The image could not be read or decoded: missing file, unknown format. */
     data object ImageUnreadable : DomainError
 
-    /** L'analyse a réussi mais n'a rien trouvé d'exploitable dans l'image. */
+    /** Analysis succeeded but found nothing usable in the image. */
     data object NothingRecognized : DomainError
 
-    /** L'accès à la caméra a été refusé. */
+    /** Camera access was denied. */
     data object CameraPermissionDenied : DomainError
 
-    /** La prise de vue a échoué. */
+    /** Capture failed. */
     data object CaptureFailed : DomainError
     data class Unexpected(val cause: Throwable) : DomainError
 }
 
-/** Résultat d'une opération métier : succès typé ou erreur typée. */
+/** Outcome of a business operation: a typed success or a typed error. */
 sealed interface DomainResult<out T> {
     data class Success<T>(val value: T) : DomainResult<T>
     data class Failure(val error: DomainError) : DomainResult<Nothing>
@@ -62,8 +62,8 @@ fun <T> T.asSuccess(): DomainResult<T> = DomainResult.Success(this)
 fun DomainError.asFailure(): DomainResult<Nothing> = DomainResult.Failure(this)
 
 /**
- * Exécute un bloc en convertissant toute exception inattendue en
- * [DomainError.Unexpected]. Les exceptions ne traversent jamais la couche domaine.
+ * Runs a block, converting any unexpected exception into
+ * [DomainError.Unexpected]. Exceptions never cross the domain layer.
  */
 inline fun <T> domainCatching(block: () -> T): DomainResult<T> =
     try {

@@ -17,6 +17,7 @@ class FakeAiProvider(
     var availability: AiAvailability = AiAvailability.READY,
     var queryResult: AiOutcome<AiCardQuery> = AiOutcome.Failure(AiError.NotConfigured),
     var validityResult: AiOutcome<AiValidityReading> = AiOutcome.Failure(AiError.NotConfigured),
+    var modelsResult: AiOutcome<List<String>> = AiOutcome.Failure(AiError.NotConfigured),
 ) : AiProvider {
 
     /** Tout ce que le fournisseur a reçu : sert à vérifier ce qui sort de l'appareil. */
@@ -33,4 +34,6 @@ class FakeAiProvider(
         receivedPrompts += phrase
         return validityResult
     }
+
+    override suspend fun listModels(): AiOutcome<List<String>> = modelsResult
 }

@@ -35,6 +35,8 @@ fun AiError.userMessage(): String = when (this) {
     AiError.NotConfigured -> stringResource(R.string.ai_state_missing_key_body)
     AiError.Disabled -> stringResource(R.string.ai_state_disabled_body)
     AiError.Network -> stringResource(R.string.ai_error_network)
+    AiError.Timeout -> stringResource(R.string.ai_error_timeout)
+    AiError.HostUnreachable -> stringResource(R.string.ai_error_host)
     AiError.ServiceUnavailable -> stringResource(R.string.ai_error_service)
     is AiError.ModelUnavailable -> stringResource(R.string.ai_error_model, model)
     AiError.MalformedResponse -> stringResource(R.string.ai_error_malformed)

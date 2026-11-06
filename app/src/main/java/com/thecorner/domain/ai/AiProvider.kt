@@ -52,4 +52,13 @@ interface AiProvider {
      * validité — jamais avec le reste de la fiche.
      */
     suspend fun interpretValidityPhrase(phrase: String): AiOutcome<AiValidityReading>
+
+    /**
+     * Modèles réellement accessibles avec la clé configurée.
+     *
+     * Interroger le service vaut mieux que maintenir dans l'application une
+     * liste qui se périmera : le catalogue gratuit change, et un identifiant
+     * codé en dur finit toujours par renvoyer 404.
+     */
+    suspend fun listModels(): AiOutcome<List<String>>
 }

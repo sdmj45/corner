@@ -15,14 +15,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Émission des notifications.
+ * Posts notifications.
  *
- * Principes appliqués :
- * - aucune notification ne contient de numéro de carte, de PIN ou de code ;
- * - une seule notification agrégée par type plutôt qu'une par carte, pour ne pas
- *   noyer l'utilisateur ;
- * - l'absence de permission POST_NOTIFICATIONS est gérée silencieusement :
- *   l'application continue de fonctionner normalement.
+ * Principles applied:
+ * - no notification ever contains a card number, a PIN or a code;
+ * - one aggregated notification per type rather than one per card, so the user
+ *   is not drowned;
+ * - a missing POST_NOTIFICATIONS permission is handled silently: the app keeps
+ *   working normally.
  */
 @Singleton
 class CornerNotifier @Inject constructor(
@@ -92,18 +92,18 @@ class CornerNotifier @Inject constructor(
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
-            // Le contenu reste masqué sur un écran verrouillé.
+            // Content stays hidden on a locked screen.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
 
-        // hasPermission() a déjà filtré le cas nominal, mais la permission peut être
-        // révoquée entre-temps : on traite explicitement le refus plutôt que de
-        // laisser une exception remonter. Une notification perdue n'est jamais une
-        // raison de faire tomber l'application.
+        // hasPermission() already filtered the nominal case, but the permission can
+        // be revoked in between: we handle the refusal explicitly rather than let an
+        // exception propagate. A lost notification is never a reason to bring the
+        // application down.
         try {
             NotificationManagerCompat.from(context).notify(notificationId, notification)
         } catch (_: SecurityException) {
-            // Notification ignorée : aucune autre fonctionnalité n'en dépend.
+            // Notification dropped: no other feature depends on it.
         }
     }
 

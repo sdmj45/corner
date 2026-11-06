@@ -7,13 +7,13 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /**
- * Calcul des dates d'expiration à partir des règles de validité.
+ * Computes expiration dates from validity rules.
  *
- * Entièrement déterministe et sans dépendance Android : la date du jour est toujours
- * injectée, ce qui rend le comportement testable et reproductible.
+ * Fully deterministic and free of Android dependencies: today's date is always
+ * injected, which keeps the behaviour testable and reproducible.
  *
- * Principe : une carte est expirée le lendemain de sa date d'expiration.
- * Une carte « valable jusqu'au 31/12/2027 » est donc encore utilisable le 31/12/2027.
+ * Principle: a card expires the day AFTER its expiration date. A card "valid
+ * until 31/12/2027" is therefore still usable on 31/12/2027.
  */
 object ExpirationCalculator {
 
@@ -33,18 +33,18 @@ object ExpirationCalculator {
             if (activationDate == null) {
                 ExpirationStatus.Indeterminate(IndeterminateReason.MISSING_ACTIVATION_DATE)
             } else {
-                // plusMonths gère correctement les fins de mois :
-                // 31/01 + 1 mois = 28/02 (ou 29/02 en année bissextile).
+                // plusMonths handles month ends correctly:
+                // 31/01 + 1 month = 28/02, or 29/02 in a leap year.
                 classify(activationDate.plusMonths(rule.months.toLong()), today)
             }
         }
     }
 
     /**
-     * Date d'expiration absolue, indépendante du jour courant.
+     * Absolute expiration date, independent of the current day.
      *
-     * Retourne null lorsque la carte n'expire pas ou que la date ne peut pas être
-     * déterminée. Sert à alimenter la colonne dérivée utilisée pour le tri SQL.
+     * Returns null when the card does not expire, or when the date cannot be
+     * determined. Feeds the derived column used for SQL sorting.
      */
     fun resolveDate(rule: ValidityRule, activationDate: LocalDate?): LocalDate? = when (rule) {
         is ValidityRule.FixedDate -> rule.date

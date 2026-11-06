@@ -2,6 +2,7 @@ package com.thecorner.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thecorner.BuildConfig
 import com.thecorner.R
 import com.thecorner.data.local.preferences.UserPreferences
+import com.thecorner.presentation.ai.userMessage
 import com.thecorner.presentation.common.SectionHeader
 import com.thecorner.presentation.common.VerticalSpacer
 import com.thecorner.presentation.theme.CornerAmber
@@ -284,9 +286,48 @@ private fun AiSection(
                     viewModel.setAiModel(it)
                 },
                 label = { Text(stringResource(R.string.settings_ai_model)) },
+                placeholder = { Text(stringResource(R.string.settings_ai_model_hint)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            // Plutôt que de faire deviner un identifiant, on demande au service
+            // lequel la clé peut réellement utiliser.
+            if (state.aiKeyPreview != null) {
+                VerticalSpacer(8)
+                TextButton(
+                    onClick = viewModel::loadAvailableModels,
+                    enabled = !state.isLoadingModels,
+                ) { Text(stringResource(R.string.settings_ai_list_models)) }
+
+                when {
+                    state.isLoadingModels -> Text(
+                        text = stringResource(R.string.settings_ai_models_loading),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+
+                    state.modelsError != null -> Text(
+                        text = state.modelsError.userMessage(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+
+                    state.availableModels.isNotEmpty() -> {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            state.availableModels.forEach { model ->
+                                FilterChip(
+                                    selected = modelInput == model,
+                                    onClick = {
+                                        modelInput = model
+                                        viewModel.setAiModel(model)
+                                    },
+                                    label = { Text(model) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
 
             VerticalSpacer(12)
             Text(

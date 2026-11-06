@@ -8,19 +8,17 @@ import java.io.StringWriter
 import java.time.Instant
 
 /**
- * Capture des plantages, pour les versions de développement uniquement.
+ * Captures crashes, in development builds only.
  *
- * Raison d'être : sur le poste de développement, `adb` est inutilisable (le
- * réseau d'entreprise bloque tout TCP direct). Sans ce filet, un plantage sur
- * l'appareil ne laisse aucune trace exploitable et le diagnostic se réduit à
- * des hypothèses.
+ * Reason for existing: on the development machine `adb` is unusable, because
+ * the corporate network blocks all direct TCP. Without this safety net a crash
+ * on the device leaves no usable trace and diagnosis is reduced to guesswork.
  *
- * Le rapport est écrit dans le stockage **interne** de l'application, affiché au
- * lancement suivant, puis effacé dès que l'utilisateur l'a consulté.
+ * The report is written to the app's **internal** storage, shown on the next
+ * launch, then deleted as soon as the user has read it.
  *
- * Une pile d'appels Java ne contient pas la valeur des variables : aucun numéro
- * de carte ni code PIN ne peut s'y retrouver. Le mécanisme n'est de toute façon
- * installé qu'en build debug.
+ * A Java stack trace does not contain variable values: no card number or PIN
+ * can end up in it. The mechanism is installed in debug builds only anyway.
  */
 object CrashReporter {
 
@@ -31,8 +29,8 @@ object CrashReporter {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
 
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            // Si l'écriture échoue, on laisse malgré tout le gestionnaire
-            // d'origine faire son travail : masquer un plantage serait pire.
+            // If writing fails we still let the original handler do its job:
+            // hiding a crash would be worse.
             runCatching { write(appContext, versionName, thread, throwable) }
             previous?.uncaughtException(thread, throwable)
         }

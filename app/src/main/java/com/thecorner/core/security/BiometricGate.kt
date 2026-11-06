@@ -7,26 +7,26 @@ import androidx.fragment.app.FragmentActivity
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Résultat d'une demande d'authentification. */
+/** Outcome of an authentication request. */
 sealed interface AuthOutcome {
     data object Success : AuthOutcome
     data object Cancelled : AuthOutcome
     data object Failed : AuthOutcome
 
-    /** Aucune biométrie ni code de verrouillage n'est configuré sur l'appareil. */
+    /** Neither biometrics nor a device lock is configured. */
     data object Unavailable : AuthOutcome
 }
 
 /**
- * Contrôle d'accès aux informations confidentielles.
+ * Access control for confidential information.
  *
- * Utilise la biométrie forte **ou** le code de verrouillage de l'appareil :
- * exiger uniquement la biométrie exclurait les appareils sans capteur, et
- * pousserait l'utilisateur à désactiver la protection.
+ * Accepts strong biometrics **or** the device lock screen: requiring biometrics
+ * alone would exclude devices without a sensor, and would push the user to turn
+ * the protection off entirely.
  *
- * Si aucun moyen d'authentification n'est configuré, le résultat est
- * [AuthOutcome.Unavailable] : c'est à l'appelant de décider quoi faire, jamais à
- * ce composant d'autoriser silencieusement l'accès.
+ * When no authentication method is configured the result is
+ * [AuthOutcome.Unavailable]: deciding what to do is the caller's job, never
+ * this component's job to silently grant access.
  */
 object BiometricGate {
 
@@ -77,8 +77,8 @@ object BiometricGate {
                         }
                         continuation.resume(outcome)
                     }
-                    // onAuthenticationFailed n'est pas terminal : l'utilisateur peut
-                    // réessayer, le prompt reste affiché.
+                    // onAuthenticationFailed is not terminal: the user can retry,
+                    // and the prompt stays on screen.
                 },
             )
 

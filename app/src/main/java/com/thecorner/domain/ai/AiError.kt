@@ -36,6 +36,17 @@ sealed interface AiError {
     /** Réseau indisponible ou injoignable. */
     data object Network : AiError
 
+    /**
+     * Le nom d'hôte n'a pas pu être résolu.
+     *
+     * Distingué d'une panne réseau ordinaire : c'est le symptôme d'un DNS qui
+     * ne répond pas ou d'un filtrage réseau, pas d'un téléphone hors couverture.
+     */
+    data object HostUnreachable : AiError
+
+    /** La requête a bien été envoyée mais aucune réponse n'est arrivée à temps. */
+    data object Timeout : AiError
+
     /** Panne temporaire côté Google (500, 503). */
     data object ServiceUnavailable : AiError
 

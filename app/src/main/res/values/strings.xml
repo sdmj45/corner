@@ -378,4 +378,10 @@
     <string name="settings_ai_privacy">Vos numéros de carte, codes PIN et contenus de codes-barres ne sont jamais envoyés. L\'assistant ne reçoit que votre question ; les cartes et les montants sont calculés sur l\'appareil.</string>
     <string name="settings_ai_free_tier_warning">Attention : les conditions de l\'offre gratuite Gemini diffèrent de l\'offre payante — le contenu envoyé peut être utilisé par Google pour améliorer ses produits. Aucun appel payant n\'est possible depuis cette application.</string>
     <string name="settings_ai_get_key">Obtenir une clé sur aistudio.google.com</string>
+    <string name="settings_ai_list_models">Modèles disponibles pour ma clé</string>
+    <string name="settings_ai_models_loading">Interrogation du service…</string>
+    <string name="settings_ai_models_none">Aucun modèle compatible pour cette clé.</string>
+    <string name="settings_ai_model_hint">Identifiant d\'API, par exemple gemini-2.0-flash</string>
+    <string name="ai_error_timeout">Le service n\'a pas répondu à temps. Réessayez.</string>
+    <string name="ai_error_host">Impossible de joindre le service. Vérifiez votre connexion ou votre DNS.</string>
 </resources>

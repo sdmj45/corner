@@ -2,17 +2,17 @@ package com.thecorner.di
 
 import javax.inject.Qualifier
 
-/** Répartiteur pour les entrées/sorties (base de données, fichiers, réseau). */
+/** Dispatcher for I/O work: database, files, network. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class IoDispatcher
 
-/** Répartiteur pour les calculs (agrégations, analyse OCR). */
+/** Dispatcher for computation: aggregations, OCR analysis. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class DefaultDispatcher
 
-/** Portée coroutine liée au cycle de vie de l'application. */
+/** Coroutine scope tied to the application lifecycle. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class ApplicationScope

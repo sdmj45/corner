@@ -16,7 +16,10 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.URLEncoder
+import java.net.UnknownHostException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -80,7 +83,11 @@ class GeminiClient @Inject constructor(
 
         var connection: HttpURLConnection? = null
         try {
-            val url = URL("$BASE_URL/models/$model:generateContent")
+            // Le nom du modèle vient des réglages : il est encodé pour qu'une
+            // saisie inattendue produise un 404 explicite plutôt qu'une URL
+            // malformée et une erreur réseau trompeuse.
+            val encodedModel = URLEncoder.encode(model, "UTF-8").replace("+", "%20")
+            val url = URL("$BASE_URL/models/$encodedModel:generateContent")
             connection = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = CONNECT_TIMEOUT_MS
@@ -109,10 +116,72 @@ class GeminiClient @Inject constructor(
             extractText(body)
                 ?.let { AiOutcome.Success(it) }
                 ?: AiOutcome.Failure(AiError.MalformedResponse)
+        } catch (_: SocketTimeoutException) {
+            AiOutcome.Failure(AiError.Timeout)
+        } catch (_: UnknownHostException) {
+            AiOutcome.Failure(AiError.HostUnreachable)
         } catch (_: IOException) {
             AiOutcome.Failure(AiError.Network)
         } catch (e: Exception) {
             // Le message d'erreur ne doit jamais contenir la requête ni la clé.
+            AiOutcome.Failure(AiError.Unexpected(e::class.simpleName.orEmpty()))
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    /**
+     * Demande à Google la liste des modèles accessibles avec cette clé.
+     *
+     * Évite de faire deviner un identifiant à l'utilisateur. Le catalogue
+     * évolue, les noms affichés sur le site (« Gemini 2.0 Flash ») ne sont pas
+     * les identifiants d'API (« gemini-2.0-flash ») : autant lire la source.
+     *
+     * Seuls les modèles sachant répondre à `generateContent` sont retenus —
+     * les modèles d'embedding ou d'image ne nous servent à rien ici.
+     */
+    suspend fun listModels(apiKey: String): AiOutcome<List<String>> = withContext(ioDispatcher) {
+        var connection: HttpURLConnection? = null
+        try {
+            connection = (URL("$BASE_URL/models").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                setRequestProperty("x-goog-api-key", apiKey)
+            }
+
+            val status = connection.responseCode
+            if (status !in 200..299) {
+                val body = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val parsed = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
+                return@withContext AiOutcome.Failure(
+                    GeminiErrorMapper.fromHttp(status, parsed, ""),
+                )
+            }
+
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val models = json.parseToJsonElement(body)
+                .jsonObject["models"]?.jsonArray
+                ?.mapNotNull { element ->
+                    val model = element.jsonObject
+                    val supportsGeneration = model["supportedGenerationMethods"]
+                        ?.runCatching { jsonArray }?.getOrNull()
+                        ?.any { it.jsonPrimitive.content == "generateContent" } == true
+                    model["name"]?.jsonPrimitive?.content
+                        ?.removePrefix("models/")
+                        ?.takeIf { supportsGeneration }
+                }
+                .orEmpty()
+                .sorted()
+
+            AiOutcome.Success(models)
+        } catch (_: SocketTimeoutException) {
+            AiOutcome.Failure(AiError.Timeout)
+        } catch (_: UnknownHostException) {
+            AiOutcome.Failure(AiError.HostUnreachable)
+        } catch (_: IOException) {
+            AiOutcome.Failure(AiError.Network)
+        } catch (e: Exception) {
             AiOutcome.Failure(AiError.Unexpected(e::class.simpleName.orEmpty()))
         } finally {
             connection?.disconnect()

@@ -20,14 +20,14 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * Entretien quotidien : archivage des cartes expirées et rappels d'expiration.
+ * Daily maintenance: archives expired cards and raises expiration reminders.
  *
- * Fonctionne entièrement hors ligne — aucune contrainte réseau n'est posée, car
- * cette tâche ne dépend que de la base locale et de l'horloge.
+ * Runs entirely offline — no network constraint is declared, because this task
+ * depends only on the local database and the clock.
  *
- * Ce worker ne peut archiver une carte que sur la base d'une date d'expiration
- * connue et dépassée. Il n'appelle aucun service distant et ne peut donc pas
- * archiver une carte à cause d'un échec réseau.
+ * This worker can archive a card only on the basis of a known, passed
+ * expiration date. It calls no remote service, and therefore cannot archive a
+ * card because of a network failure.
  */
 @HiltWorker
 class ExpirationMaintenanceWorker @AssistedInject constructor(
@@ -51,7 +51,7 @@ class ExpirationMaintenanceWorker @AssistedInject constructor(
         Result.success()
     }.getOrElse { throwable ->
         if (throwable is kotlinx.coroutines.CancellationException) throw throwable
-        // Une erreur d'entretien n'altère jamais les données : on réessaiera.
+        // A maintenance error never alters data: we will simply retry.
         Result.retry()
     }
 

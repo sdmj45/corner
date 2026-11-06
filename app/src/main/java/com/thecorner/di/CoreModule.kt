@@ -15,9 +15,9 @@ import kotlinx.coroutines.SupervisorJob
 import javax.inject.Singleton
 
 /**
- * Horloge, générateur d'identifiants et répartiteurs sont injectés plutôt
- * qu'appelés statiquement : c'est ce qui rend la logique métier testable de façon
- * déterministe (dates figées, identifiants prévisibles).
+ * Clock, id generator and dispatchers are injected rather than called
+ * statically: that is what makes the business logic deterministically
+ * testable, with frozen dates and predictable identifiers.
  */
 @Module
 @InstallIn(SingletonComponent::class)

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Aucune donnée de l'application n'est incluse dans les sauvegardes du système
+  ni dans les transferts d'appareil à appareil.
+
+  Raison : la base contient les enveloppes chiffrées des numéros de carte et des
+  codes PIN. La clé correspondante réside dans le Android Keystore et n'est pas
+  exportable, donc une restauration produirait des données inutilisables. Par
+  ailleurs, exporter les métadonnées (marchands, montants) vers une sauvegarde
+  cloud n'apporte rien tant qu'un export chiffré explicite n'est pas proposé.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="file" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="file" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,28 @@
+# ---- Android / Gradle ----
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+*.jks
+*.keystore
+/app/release/
+/app/debug/
+
+# ---- Secrets : ne JAMAIS committer ----
+google-services.json
+secrets.properties
+*.api_key
+
+# ---- Python (ancien scaffold, conservé dans legacy-python-scaffold/) ----
+__pycache__/
+*.py[oc]
+dist/
+wheels/
+*.egg-info
+.venv

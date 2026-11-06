@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">The Corner</string>
+
+    <string name="nav_home">首页</string>
+    <string name="nav_cards">我的卡片</string>
+    <string name="nav_scan">扫描</string>
+    <string name="nav_history">记录</string>
+    <string name="nav_settings">设置</string>
+
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_archive">归档</string>
+    <string name="action_restore">恢复</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_close">关闭</string>
+    <string name="action_confirm">确认</string>
+    <string name="action_retry">重试</string>
+    <string name="action_back">返回</string>
+    <string name="action_copy">复制</string>
+    <string name="action_add_card">添加卡片</string>
+    <string name="action_update_balance">更新余额</string>
+    <string name="action_show_code">显示条码</string>
+    <string name="action_reveal">显示</string>
+    <string name="action_hide">隐藏</string>
+    <string name="action_search">搜索</string>
+    <string name="action_filter">筛选</string>
+    <string name="action_sort">排序</string>
+    <string name="action_clear_filters">清除筛选</string>
+
+    <string name="home_title">The Corner</string>
+    <string name="home_greeting">所有礼品卡，集中管理。</string>
+    <string name="home_total_remaining">可用余额</string>
+    <string name="home_total_original">原始面值</string>
+    <string name="home_total_consumed">已使用</string>
+    <string name="home_active_cards">有效卡片</string>
+    <string name="home_expiring_soon">即将过期</string>
+    <string name="home_expired">已过期</string>
+    <string name="home_empty_cards">已用完</string>
+    <string name="home_archived">已归档</string>
+    <string name="home_incomplete">待补充</string>
+    <string name="home_incomplete_hint">过期日期无法确定</string>
+    <string name="home_recently_added">最近添加</string>
+    <string name="home_recently_used">最近使用</string>
+    <string name="home_quick_actions">快捷操作</string>
+    <string name="home_quick_add">添加</string>
+    <string name="home_quick_import">导入</string>
+    <string name="home_quick_scan">扫描</string>
+    <string name="home_quick_search">搜索</string>
+    <string name="home_quick_expiring">到期提醒</string>
+    <string name="home_empty_title">还没有卡片</string>
+    <string name="home_empty_body">添加第一张礼品卡，即可跟踪余额与有效期。</string>
+
+    <string name="cards_title">我的卡片</string>
+    <string name="cards_search_hint">商户、卡片名称、备注…</string>
+    <string name="cards_scope_live">有效</string>
+    <string name="cards_scope_archived">已归档</string>
+    <string name="cards_scope_all">全部</string>
+    <string name="cards_empty_title">此视图下没有卡片</string>
+    <string name="cards_empty_body">请调整筛选条件，或添加新卡片。</string>
+    <string name="cards_empty_filtered_title">没有匹配结果</string>
+    <string name="cards_empty_filtered_body">没有符合搜索条件的卡片。</string>
+    <plurals name="cards_count">
+        <item quantity="other">%1$d 张卡片</item>
+    </plurals>
+
+    <string name="sort_expiration">最快到期</string>
+    <string name="sort_balance_desc">余额从高到低</string>
+    <string name="sort_balance_asc">余额从低到高</string>
+    <string name="sort_created_desc">最近添加</string>
+    <string name="sort_created_asc">最早添加</string>
+    <string name="sort_merchant">商户名称（A→Z）</string>
+    <string name="sort_last_used">最近使用</string>
+
+    <string name="status_active">有效</string>
+    <string name="status_expired">已过期</string>
+    <string name="status_empty">已用完</string>
+    <string name="status_archived">已归档</string>
+    <string name="status_inactive">未激活</string>
+
+    <string name="category_supermarket">超市</string>
+    <string name="category_restaurant">餐饮</string>
+    <string name="category_fashion">服饰</string>
+    <string name="category_electronics">电子产品</string>
+    <string name="category_culture">文化娱乐</string>
+    <string name="category_sport">运动</string>
+    <string name="category_home">家居</string>
+    <string name="category_beauty">美妆</string>
+    <string name="category_travel">旅行</string>
+    <string name="category_online">线上</string>
+    <string name="category_multi_brand">多品牌通用</string>
+    <string name="category_other">其他</string>
+
+    <string name="expiration_never">无到期日</string>
+    <string name="expiration_unknown">到期日待确认</string>
+    <string name="expiration_missing_activation">缺少激活日期</string>
+    <string name="expiration_on">%1$s 到期</string>
+    <plurals name="expiration_in_days">
+        <item quantity="other">%1$d 天后到期</item>
+    </plurals>
+    <string name="expiration_today">今天到期</string>
+    <string name="expiration_passed">已于 %1$s 过期</string>
+
+    <string name="detail_balance">剩余余额</string>
+    <string name="detail_original">原始面值</string>
+    <string name="detail_used">已使用金额</string>
+    <string name="detail_card_number">卡号</string>
+    <string name="detail_pin">PIN 码</string>
+    <string name="detail_owner">持有人</string>
+    <string name="detail_category">类别</string>
+    <string name="detail_purchase_date">购买日期</string>
+    <string name="detail_activation_date">激活日期</string>
+    <string name="detail_validity">有效期</string>
+    <string name="detail_notes">备注</string>
+    <string name="detail_source">来源</string>
+    <string name="detail_history">使用记录</string>
+    <string name="detail_no_history">暂无余额变动记录。</string>
+    <string name="detail_secrets_protected">受保护的信息</string>
+    <string name="detail_secrets_hint">请先通过身份验证，再查看卡号与 PIN 码。</string>
+    <string name="detail_no_credentials">这张卡片没有保存任何凭证信息。</string>
+    <string name="detail_copied_number">卡号已复制</string>
+    <string name="detail_copied_pin">PIN 码已复制</string>
+    <string name="detail_not_found">找不到这张卡片。</string>
+
+    <string name="edit_title_new">新建卡片</string>
+    <string name="edit_title_existing">编辑卡片</string>
+    <string name="edit_merchant">商户</string>
+    <string name="edit_merchant_hint">例如：Carrefour、Fnac、Decathlon</string>
+    <string name="edit_card_name">卡片名称（可选）</string>
+    <string name="edit_original_amount">原始面值</string>
+    <string name="edit_remaining_balance">当前余额</string>
+    <string name="edit_card_number">卡号（可选）</string>
+    <string name="edit_pin">PIN 码（可选）</string>
+    <string name="edit_notes">备注（可选）</string>
+    <string name="edit_validity_section">有效期</string>
+    <string name="edit_validity_fixed">固定日期</string>
+    <string name="edit_validity_months">激活后若干月</string>
+    <string name="edit_validity_permanent">长期有效</string>
+    <string name="edit_validity_unknown">暂时不清楚</string>
+    <string name="edit_validity_months_label">月数</string>
+    <string name="edit_expiration_date">到期日期</string>
+    <string name="edit_date_format_hint">日/月/年</string>
+    <string name="edit_secrets_section">机密凭证</string>
+    <string name="edit_secrets_notice">这些信息在本机加密保存，绝不会发送给任何 AI 服务。</string>
+    <string name="edit_secrets_unchanged">凭证已保存——留空即保持不变。</string>
+
+    <string name="balance_sheet_title">更新余额</string>
+    <string name="balance_previous">原余额</string>
+    <string name="balance_new">新余额</string>
+    <string name="balance_amount_used">使用金额</string>
+    <string name="balance_amount_added">充值金额</string>
+    <string name="balance_type_usage">消费</string>
+    <string name="balance_type_reload">充值</string>
+    <string name="balance_type_correction">更正</string>
+    <string name="balance_description">说明（可选）</string>
+    <string name="balance_description_hint">例如：周六采购</string>
+    <string name="balance_will_mark_empty">余额将归零：卡片会标记为已用完，并保留在历史记录中。</string>
+
+    <string name="history_title">记录</string>
+    <string name="history_empty_title">暂无变动</string>
+    <string name="history_empty_body">余额更新记录会显示在这里。</string>
+    <string name="history_type_initial">初始余额</string>
+    <string name="history_type_usage">消费</string>
+    <string name="history_type_reload">充值</string>
+    <string name="history_type_correction">更正</string>
+    <string name="history_type_merchant">商户确认余额</string>
+    <string name="history_type_depletion">卡片已用完</string>
+    <string name="history_source_manual">手动录入</string>
+    <string name="history_source_ocr">文字识别</string>
+    <string name="history_source_merchant">商户官网</string>
+    <string name="history_source_sync">同步</string>
+    <string name="history_source_import">导入</string>
+    <string name="history_source_system">自动</string>
+    <string name="history_unconfirmed">未确认</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_section_notifications">通知</string>
+    <string name="settings_notifications_enabled">启用通知</string>
+    <string name="settings_expiration_days">到期前提醒</string>
+    <plurals name="settings_expiration_days_value">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <string name="settings_unused_enabled">提醒长期未使用的卡片</string>
+    <plurals name="settings_unused_days">
+        <item quantity="other">超过 %1$d 天未使用</item>
+    </plurals>
+    <string name="settings_section_security">安全</string>
+    <string name="settings_require_auth">显示卡号前需身份验证</string>
+    <string name="settings_require_auth_desc">在显示卡号或 PIN 码前，要求生物识别或设备锁屏凭据。</string>
+    <string name="settings_hide_recents">在最近任务中隐藏内容</string>
+    <string name="settings_section_family">家庭</string>
+    <string name="settings_member_name">你的名字</string>
+    <string name="settings_family_local">数据仅保存在本机。家庭同步将在后续版本提供。</string>
+    <string name="settings_section_about">关于</string>
+    <string name="settings_version">版本 %1$s</string>
+    <string name="settings_offline_notice">The Corner 完全离线运行，不会向互联网发送任何数据。</string>
+
+    <string name="scan_title">扫描 / 导入</string>
+    <string name="scan_coming_soon_title">即将推出</string>
+    <string name="scan_coming_soon_body">截图导入、文字识别与条码扫描将在第二阶段提供。在此之前，你可以手动添加卡片。</string>
+
+    <string name="error_generic">出现错误，请重试。</string>
+    <string name="error_card_not_found">找不到卡片。</string>
+    <string name="error_merchant_required">请填写商户名称。</string>
+    <string name="error_invalid_amount">金额无效。</string>
+    <string name="error_negative_balance">余额不能为负数。</string>
+    <string name="error_balance_above_original">余额不能超过原始面值。</string>
+    <string name="error_currency_mismatch">币种不一致。</string>
+    <string name="error_unchanged_balance">余额没有变化，无需记录。</string>
+    <string name="error_already_archived">这张卡片已经归档。</string>
+    <string name="error_not_archived">当前状态下无法恢复这张卡片。</string>
+    <string name="error_activation_required">请填写激活日期，以便计算到期时间。</string>
+    <string name="error_invalid_date">日期无效（格式：日/月/年）。</string>
+    <string name="error_auth_failed">身份验证失败。</string>
+    <string name="error_auth_unavailable">此设备尚未设置任何身份验证方式。</string>
+
+    <string name="confirm_delete_title">删除这张卡片？</string>
+    <string name="confirm_delete_body">卡片及其全部历史记录将被永久删除，且无法撤销。建议改用归档以保留历史。</string>
+    <string name="confirm_archive_title">归档这张卡片？</string>
+    <string name="confirm_archive_body">卡片会从有效列表中移除，但仍可在历史记录中查看。</string>
+
+    <string name="biometric_title">显示受保护的信息</string>
+    <string name="biometric_subtitle">请验证身份以查看卡号与 PIN 码</string>
+    <string name="biometric_negative">取消</string>
+
+    <string name="notif_channel_expiration_name">到期提醒</string>
+    <string name="notif_channel_expiration_desc">卡片到期前后的提醒。</string>
+    <string name="notif_channel_unused_name">未使用的卡片</string>
+    <string name="notif_channel_unused_desc">长期被遗忘的卡片提醒。</string>
+    <string name="notif_channel_sync_name">同步</string>
+    <string name="notif_channel_sync_desc">家庭同步状态。</string>
+    <string name="notif_expiring_body">打开 The Corner，趁还来得及把它们用掉。</string>
+    <string name="notif_expiring_body_with_date">最早的一张将于 %1$s 到期。</string>
+    <string name="notif_expired_body">它们仍可在历史记录中查看。</string>
+    <string name="notif_unused_body">这些卡片已经很久没有使用了。</string>
+
+    <plurals name="notif_expiring_title">
+        <item quantity="other">%1$d 张卡片即将到期</item>
+    </plurals>
+    <plurals name="notif_expired_title">
+        <item quantity="other">%1$d 张卡片已过期</item>
+    </plurals>
+    <plurals name="notif_unused_title">
+        <item quantity="other">%1$d 张卡片长期未使用</item>
+    </plurals>
+
+    <!-- 第二阶段 -->
+    <string name="scan_subtitle">不用逐字输入也能添加卡片。</string>
+    <string name="scan_import_title">导入截图</string>
+    <string name="scan_import_body">从相册选一张图，全部在本机分析。</string>
+    <string name="scan_photo_title">拍摄卡片</string>
+    <string name="scan_photo_body">对准卡片，文字会被自动识别。</string>
+    <string name="scan_code_title">扫描条码</string>
+    <string name="scan_code_body">读取卡片上的二维码或条形码。</string>
+    <string name="scan_privacy_notice">识别全部在你的手机上完成，不会向互联网发送任何图片。</string>
+    <string name="scan_analyzing">正在分析图片…</string>
+    <string name="scan_nothing_found_title">没有识别到内容</string>
+    <string name="scan_nothing_found_body">这张图片没有可用信息。可以换一张更清晰的照片，或手动录入。</string>
+    <string name="scan_image_unreadable">无法读取这张图片。</string>
+    <string name="scan_enter_manually">手动录入</string>
+    <string name="scan_retry_photo">重新拍摄</string>
+
+    <string name="camera_permission_title">允许使用相机</string>
+    <string name="camera_permission_body">The Corner 需要相机来拍摄卡片和读取条码。照片只保存在本机。</string>
+    <string name="camera_permission_grant">允许</string>
+    <string name="camera_permission_denied">相机权限被拒绝。你仍可以改用导入截图。</string>
+    <string name="camera_capture">拍照</string>
+    <string name="camera_capture_failed">拍摄失败。</string>
+    <string name="camera_hint_card">把整张卡片放进取景框，注意光线。</string>
+    <string name="camera_hint_code">把条码靠近取景框。</string>
+    <string name="camera_unavailable">此设备没有可用的相机。</string>
+
+    <string name="review_banner_title">由文字识别预填</string>
+    <string name="review_banner_body">保存前请逐项核对：识别结果有时会出错。</string>
+    <string name="review_missing_title">待补充</string>
+    <string name="review_field_merchant">商户</string>
+    <string name="review_field_amount">金额</string>
+    <string name="review_field_expiration">到期日期</string>
+    <string name="review_field_card_number">卡号</string>
+    <string name="review_low_confidence">结果不确定，请核对</string>
+    <string name="review_code_detected">已识别条码并随卡片保存</string>
+
+    <string name="code_display_title">出示给收银台</string>
+    <string name="code_display_qr">二维码</string>
+    <string name="code_display_barcode">条形码</string>
+    <string name="code_display_brightness">已将亮度调至最高，便于扫描。</string>
+    <string name="code_display_unavailable">这张卡片没有保存条码。</string>
+    <string name="code_display_generation_failed">无法显示该条码。</string>
+</resources>

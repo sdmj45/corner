@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Langue par défaut de l'application : français. -->
+<resources>
+    <string name="app_name">The Corner</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_cards">Mes cartes</string>
+    <string name="nav_scan">Scanner</string>
+    <string name="nav_history">Historique</string>
+    <string name="nav_settings">Réglages</string>
+
+    <!-- Actions communes -->
+    <string name="action_save">Enregistrer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_archive">Archiver</string>
+    <string name="action_restore">Restaurer</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_confirm">Confirmer</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_back">Retour</string>
+    <string name="action_copy">Copier</string>
+    <string name="action_add_card">Ajouter une carte</string>
+    <string name="action_update_balance">Mettre à jour le solde</string>
+    <string name="action_show_code">Afficher le code</string>
+    <string name="action_reveal">Afficher</string>
+    <string name="action_hide">Masquer</string>
+    <string name="action_search">Rechercher</string>
+    <string name="action_filter">Filtrer</string>
+    <string name="action_sort">Trier</string>
+    <string name="action_clear_filters">Effacer les filtres</string>
+
+    <!-- Accueil -->
+    <string name="home_title">The Corner</string>
+    <string name="home_greeting">Vos cartes cadeaux, au même endroit.</string>
+    <string name="home_total_remaining">Solde disponible</string>
+    <string name="home_total_original">Valeur d\'origine</string>
+    <string name="home_total_consumed">Déjà utilisé</string>
+    <string name="home_active_cards">Cartes actives</string>
+    <string name="home_expiring_soon">Expirent bientôt</string>
+    <string name="home_expired">Expirées</string>
+    <string name="home_empty_cards">Épuisées</string>
+    <string name="home_archived">Archivées</string>
+    <string name="home_incomplete">À compléter</string>
+    <string name="home_incomplete_hint">Date d\'expiration indéterminée</string>
+    <string name="home_recently_added">Ajoutées récemment</string>
+    <string name="home_recently_used">Utilisées récemment</string>
+    <string name="home_quick_actions">Actions rapides</string>
+    <string name="home_quick_add">Ajouter</string>
+    <string name="home_quick_import">Importer</string>
+    <string name="home_quick_scan">Scanner</string>
+    <string name="home_quick_search">Rechercher</string>
+    <string name="home_quick_expiring">Expirations</string>
+    <string name="home_empty_title">Aucune carte pour le moment</string>
+    <string name="home_empty_body">Ajoutez votre première carte cadeau pour suivre son solde et sa date d\'expiration.</string>
+
+    <!-- Liste des cartes -->
+    <string name="cards_title">Mes cartes</string>
+    <string name="cards_search_hint">Marchand, nom de carte, note…</string>
+    <string name="cards_scope_live">Actives</string>
+    <string name="cards_scope_archived">Archivées</string>
+    <string name="cards_scope_all">Toutes</string>
+    <string name="cards_empty_title">Aucune carte dans cette vue</string>
+    <string name="cards_empty_body">Modifiez les filtres ou ajoutez une nouvelle carte.</string>
+    <string name="cards_empty_filtered_title">Aucun résultat</string>
+    <string name="cards_empty_filtered_body">Aucune carte ne correspond à votre recherche.</string>
+    <plurals name="cards_count">
+        <item quantity="one">%1$d carte</item>
+        <item quantity="other">%1$d cartes</item>
+    </plurals>
+
+    <!-- Tri -->
+    <string name="sort_expiration">Expiration la plus proche</string>
+    <string name="sort_balance_desc">Solde décroissant</string>
+    <string name="sort_balance_asc">Solde croissant</string>
+    <string name="sort_created_desc">Ajout le plus récent</string>
+    <string name="sort_created_asc">Ajout le plus ancien</string>
+    <string name="sort_merchant">Marchand (A→Z)</string>
+    <string name="sort_last_used">Dernière utilisation</string>
+
+    <!-- Statuts -->
+    <string name="status_active">Active</string>
+    <string name="status_expired">Expirée</string>
+    <string name="status_empty">Épuisée</string>
+    <string name="status_archived">Archivée</string>
+    <string name="status_inactive">Non activée</string>
+
+    <!-- Catégories -->
+    <string name="category_supermarket">Supermarché</string>
+    <string name="category_restaurant">Restauration</string>
+    <string name="category_fashion">Mode</string>
+    <string name="category_electronics">Électronique</string>
+    <string name="category_culture">Culture</string>
+    <string name="category_sport">Sport</string>
+    <string name="category_home">Maison</string>
+    <string name="category_beauty">Beauté</string>
+    <string name="category_travel">Voyage</string>
+    <string name="category_online">En ligne</string>
+    <string name="category_multi_brand">Multi-enseignes</string>
+    <string name="category_other">Autre</string>
+
+    <!-- Expiration -->
+    <string name="expiration_never">Sans date d\'expiration</string>
+    <string name="expiration_unknown">Expiration à préciser</string>
+    <string name="expiration_missing_activation">Date d\'activation manquante</string>
+    <string name="expiration_on">Expire le %1$s</string>
+    <plurals name="expiration_in_days">
+        <item quantity="one">Expire dans %1$d jour</item>
+        <item quantity="other">Expire dans %1$d jours</item>
+    </plurals>
+    <string name="expiration_today">Expire aujourd\'hui</string>
+    <string name="expiration_passed">Expirée le %1$s</string>
+
+    <!-- Détail -->
+    <string name="detail_balance">Solde restant</string>
+    <string name="detail_original">Valeur d\'origine</string>
+    <string name="detail_used">Montant utilisé</string>
+    <string name="detail_card_number">Numéro de carte</string>
+    <string name="detail_pin">Code PIN</string>
+    <string name="detail_owner">Propriétaire</string>
+    <string name="detail_category">Catégorie</string>
+    <string name="detail_purchase_date">Date d\'achat</string>
+    <string name="detail_activation_date">Date d\'activation</string>
+    <string name="detail_validity">Validité</string>
+    <string name="detail_notes">Notes</string>
+    <string name="detail_source">Origine</string>
+    <string name="detail_history">Historique</string>
+    <string name="detail_no_history">Aucun mouvement enregistré.</string>
+    <string name="detail_secrets_protected">Informations protégées</string>
+    <string name="detail_secrets_hint">Authentifiez-vous pour afficher le numéro et le code PIN.</string>
+    <string name="detail_no_credentials">Aucun identifiant enregistré pour cette carte.</string>
+    <string name="detail_copied_number">Numéro copié</string>
+    <string name="detail_copied_pin">Code PIN copié</string>
+    <string name="detail_not_found">Cette carte est introuvable.</string>
+
+    <!-- Édition -->
+    <string name="edit_title_new">Nouvelle carte</string>
+    <string name="edit_title_existing">Modifier la carte</string>
+    <string name="edit_merchant">Marchand</string>
+    <string name="edit_merchant_hint">Ex. : Carrefour, Fnac, Decathlon</string>
+    <string name="edit_card_name">Nom de la carte (facultatif)</string>
+    <string name="edit_original_amount">Valeur d\'origine</string>
+    <string name="edit_remaining_balance">Solde actuel</string>
+    <string name="edit_card_number">Numéro de carte (facultatif)</string>
+    <string name="edit_pin">Code PIN (facultatif)</string>
+    <string name="edit_notes">Notes (facultatif)</string>
+    <string name="edit_validity_section">Validité</string>
+    <string name="edit_validity_fixed">Date précise</string>
+    <string name="edit_validity_months">Durée après activation</string>
+    <string name="edit_validity_permanent">Validité permanente</string>
+    <string name="edit_validity_unknown">Je ne sais pas encore</string>
+    <string name="edit_validity_months_label">Nombre de mois</string>
+    <string name="edit_expiration_date">Date d\'expiration</string>
+    <string name="edit_date_format_hint">JJ/MM/AAAA</string>
+    <string name="edit_secrets_section">Identifiants confidentiels</string>
+    <string name="edit_secrets_notice">Ces informations sont chiffrées sur l\'appareil et ne sont jamais envoyées à un service d\'IA.</string>
+    <string name="edit_secrets_unchanged">Identifiants déjà enregistrés — laissez vide pour les conserver.</string>
+
+    <!-- Solde -->
+    <string name="balance_sheet_title">Mettre à jour le solde</string>
+    <string name="balance_previous">Solde précédent</string>
+    <string name="balance_new">Nouveau solde</string>
+    <string name="balance_amount_used">Montant utilisé</string>
+    <string name="balance_amount_added">Montant ajouté</string>
+    <string name="balance_type_usage">Dépense</string>
+    <string name="balance_type_reload">Rechargement</string>
+    <string name="balance_type_correction">Correction</string>
+    <string name="balance_description">Description (facultatif)</string>
+    <string name="balance_description_hint">Ex. : courses du samedi</string>
+    <string name="balance_will_mark_empty">Le solde devient nul : la carte sera marquée comme épuisée et conservée dans l\'historique.</string>
+
+    <!-- Historique -->
+    <string name="history_title">Historique</string>
+    <string name="history_empty_title">Aucun mouvement</string>
+    <string name="history_empty_body">Les mises à jour de solde apparaîtront ici.</string>
+    <string name="history_type_initial">Solde initial</string>
+    <string name="history_type_usage">Dépense</string>
+    <string name="history_type_reload">Rechargement</string>
+    <string name="history_type_correction">Correction</string>
+    <string name="history_type_merchant">Solde confirmé par le marchand</string>
+    <string name="history_type_depletion">Carte épuisée</string>
+    <string name="history_source_manual">Saisie manuelle</string>
+    <string name="history_source_ocr">Reconnaissance de texte</string>
+    <string name="history_source_merchant">Site du marchand</string>
+    <string name="history_source_sync">Synchronisation</string>
+    <string name="history_source_import">Import</string>
+    <string name="history_source_system">Automatique</string>
+    <string name="history_unconfirmed">Non confirmé</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Réglages</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_notifications_enabled">Activer les notifications</string>
+    <string name="settings_expiration_days">Prévenir avant expiration</string>
+    <plurals name="settings_expiration_days_value">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <string name="settings_unused_enabled">Rappeler les cartes inutilisées</string>
+    <plurals name="settings_unused_days">
+        <item quantity="one">Après %1$d jour sans utilisation</item>
+        <item quantity="other">Après %1$d jours sans utilisation</item>
+    </plurals>
+    <string name="settings_section_security">Sécurité</string>
+    <string name="settings_require_auth">Authentification avant d\'afficher un numéro</string>
+    <string name="settings_require_auth_desc">Demande la biométrie ou le code de l\'appareil avant de révéler un numéro de carte ou un code PIN.</string>
+    <string name="settings_hide_recents">Masquer le contenu dans les applications récentes</string>
+    <string name="settings_section_family">Famille</string>
+    <string name="settings_member_name">Votre nom</string>
+    <string name="settings_family_local">Les données restent sur cet appareil. La synchronisation familiale arrivera dans une prochaine version.</string>
+    <string name="settings_section_about">À propos</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_offline_notice">The Corner fonctionne entièrement hors ligne. Aucune donnée n\'est envoyée sur Internet.</string>
+
+    <!-- Scanner (phase 2) -->
+    <string name="scan_title">Scanner / Importer</string>
+    <string name="scan_coming_soon_title">Bientôt disponible</string>
+    <string name="scan_coming_soon_body">L\'import de captures d\'écran, la reconnaissance de texte et la lecture de codes arriveront à la phase 2. En attendant, vous pouvez ajouter vos cartes manuellement.</string>
+
+    <!-- Erreurs -->
+    <string name="error_generic">Une erreur est survenue. Réessayez.</string>
+    <string name="error_card_not_found">Carte introuvable.</string>
+    <string name="error_merchant_required">Indiquez le nom du marchand.</string>
+    <string name="error_invalid_amount">Montant invalide.</string>
+    <string name="error_negative_balance">Le solde ne peut pas être négatif.</string>
+    <string name="error_balance_above_original">Le solde ne peut pas dépasser la valeur d\'origine.</string>
+    <string name="error_currency_mismatch">Les devises ne correspondent pas.</string>
+    <string name="error_unchanged_balance">Le solde est identique : aucun mouvement à enregistrer.</string>
+    <string name="error_already_archived">Cette carte est déjà archivée.</string>
+    <string name="error_not_archived">Cette carte ne peut pas être restaurée en l\'état.</string>
+    <string name="error_activation_required">Indiquez la date d\'activation pour calculer l\'expiration.</string>
+    <string name="error_invalid_date">Date invalide (format attendu : JJ/MM/AAAA).</string>
+    <string name="error_auth_failed">Authentification échouée.</string>
+    <string name="error_auth_unavailable">Aucune méthode d\'authentification n\'est configurée sur cet appareil.</string>
+
+    <!-- Confirmations -->
+    <string name="confirm_delete_title">Supprimer cette carte ?</string>
+    <string name="confirm_delete_body">La carte et tout son historique seront définitivement supprimés. Cette action est irréversible. Préférez l\'archivage pour conserver l\'historique.</string>
+    <string name="confirm_archive_title">Archiver cette carte ?</string>
+    <string name="confirm_archive_body">La carte sortira de la liste active mais restera consultable dans l\'historique.</string>
+
+    <!-- Biométrie -->
+    <string name="biometric_title">Afficher les informations protégées</string>
+    <string name="biometric_subtitle">Authentifiez-vous pour voir le numéro et le code PIN</string>
+    <string name="biometric_negative">Annuler</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_expiration_name">Expirations</string>
+    <string name="notif_channel_expiration_desc">Alertes avant et après l\'expiration d\'une carte.</string>
+    <string name="notif_channel_unused_name">Cartes inutilisées</string>
+    <string name="notif_channel_unused_desc">Rappels pour les cartes oubliées depuis longtemps.</string>
+    <string name="notif_channel_sync_name">Synchronisation</string>
+    <string name="notif_channel_sync_desc">État de la synchronisation familiale.</string>
+    <string name="notif_expiring_body">Ouvrez The Corner pour les utiliser avant qu\'il ne soit trop tard.</string>
+    <string name="notif_expiring_body_with_date">La plus proche expire le %1$s.</string>
+    <string name="notif_expired_body">Elles restent consultables dans l\'historique.</string>
+    <string name="notif_unused_body">Elles n\'ont pas servi depuis longtemps.</string>
+
+    <plurals name="notif_expiring_title">
+        <item quantity="one">%1$d carte expire bientôt</item>
+        <item quantity="other">%1$d cartes expirent bientôt</item>
+    </plurals>
+    <plurals name="notif_expired_title">
+        <item quantity="one">%1$d carte a expiré</item>
+        <item quantity="other">%1$d cartes ont expiré</item>
+    </plurals>
+    <plurals name="notif_unused_title">
+        <item quantity="one">%1$d carte inutilisée</item>
+        <item quantity="other">%1$d cartes inutilisées</item>
+    </plurals>
+
+    <!-- Phase 2 : scan et import -->
+    <string name="scan_subtitle">Ajoutez une carte sans tout retaper.</string>
+    <string name="scan_import_title">Importer une capture d\'écran</string>
+    <string name="scan_import_body">Choisissez une image dans votre galerie. Elle est analysée sur l\'appareil.</string>
+    <string name="scan_photo_title">Photographier la carte</string>
+    <string name="scan_photo_body">Cadrez la carte, le texte est reconnu automatiquement.</string>
+    <string name="scan_code_title">Scanner un code</string>
+    <string name="scan_code_body">Lisez le QR code ou le code-barres de la carte.</string>
+    <string name="scan_privacy_notice">La reconnaissance s\'effectue entièrement sur votre téléphone. Aucune image n\'est envoyée sur Internet.</string>
+    <string name="scan_analyzing">Analyse de l\'image…</string>
+    <string name="scan_nothing_found_title">Rien de reconnu</string>
+    <string name="scan_nothing_found_body">L\'image n\'a pas livré d\'information exploitable. Vous pouvez réessayer avec une photo plus nette, ou saisir la carte à la main.</string>
+    <string name="scan_image_unreadable">Cette image n\'a pas pu être lue.</string>
+    <string name="scan_enter_manually">Saisir à la main</string>
+    <string name="scan_retry_photo">Reprendre une photo</string>
+
+    <!-- Caméra -->
+    <string name="camera_permission_title">Autoriser la caméra</string>
+    <string name="camera_permission_body">The Corner a besoin de la caméra pour photographier vos cartes et lire leurs codes. Les images restent sur l\'appareil.</string>
+    <string name="camera_permission_grant">Autoriser</string>
+    <string name="camera_permission_denied">Accès à la caméra refusé. Vous pouvez importer une capture d\'écran à la place.</string>
+    <string name="camera_capture">Prendre la photo</string>
+    <string name="camera_capture_failed">La prise de vue a échoué.</string>
+    <string name="camera_hint_card">Cadrez la carte entière, bien éclairée.</string>
+    <string name="camera_hint_code">Approchez le code du cadre.</string>
+    <string name="camera_unavailable">Caméra indisponible sur cet appareil.</string>
+
+    <!-- Relecture de l\'extraction -->
+    <string name="review_banner_title">Pré-rempli par reconnaissance de texte</string>
+    <string name="review_banner_body">Vérifiez chaque valeur avant d\'enregistrer : la reconnaissance se trompe parfois.</string>
+    <string name="review_missing_title">À compléter</string>
+    <string name="review_field_merchant">Marchand</string>
+    <string name="review_field_amount">Montant</string>
+    <string name="review_field_expiration">Date d\'expiration</string>
+    <string name="review_field_card_number">Numéro de carte</string>
+    <string name="review_low_confidence">Valeur incertaine, à vérifier</string>
+    <string name="review_code_detected">Code détecté et enregistré avec la carte</string>
+
+    <!-- Affichage du code -->
+    <string name="code_display_title">Présenter en caisse</string>
+    <string name="code_display_qr">QR code</string>
+    <string name="code_display_barcode">Code-barres</string>
+    <string name="code_display_brightness">Luminosité au maximum pour faciliter la lecture.</string>
+    <string name="code_display_unavailable">Aucun code enregistré pour cette carte.</string>
+    <string name="code_display_generation_failed">Ce code n\'a pas pu être affiché.</string>
+</resources>

@@ -122,6 +122,63 @@ class GiftCardTextParserTest {
         assertThat(extraction.pin).isNull()
     }
 
+    /**
+     * Cas réel complet : capture d'un bon Carrefour.
+     *
+     * Ce qui doit être trouvé : l'enseigne, sa catégorie, le code de 23 chiffres
+     * et le PIN. Ce qui doit rester vide : le montant et l'expiration, absents
+     * de la capture — et donc signalés à compléter plutôt qu'inventés.
+     */
+    @Test
+    fun `bon Carrefour reel`() {
+        val extraction = GiftCardTextParser.parse(OcrFixtures.carrefourBonReel, today)
+
+        assertThat(extraction.merchantName?.value).isEqualTo("Carrefour")
+        assertThat(extraction.merchantCategory).isEqualTo(MerchantCategory.SUPERMARKET)
+        assertThat(extraction.cardNumber?.value?.filter(Char::isDigit))
+            .isEqualTo("50320004318075588744847")
+        assertThat(extraction.pin?.value).isEqualTo("0501")
+
+        assertThat(extraction.originalAmount).isNull()
+        assertThat(extraction.validityRule).isNull()
+        assertThat(extraction.missingFields).containsExactly(
+            ExtractableField.AMOUNT,
+            ExtractableField.EXPIRATION,
+        )
+    }
+
+    /**
+     * Quand le texte n'a pas livré le numéro, le code-barres prend le relais :
+     * sur un bon cadeau il encode presque toujours le même numéro.
+     */
+    @Test
+    fun `le code-barres sert de numero de carte quand le texte n'en donne pas`() {
+        val document = ocrDocumentOf("Carrefour", "Bon cadeau")
+        val extraction = GiftCardTextParser.parse(
+            document = document,
+            today = today,
+            scannedCodes = listOf(
+                ScannedCode(ScannedCodeFormat.CODE_128, "50320004318075588744847"),
+            ),
+        )
+
+        assertThat(extraction.cardNumber?.value).isEqualTo("50320004318075588744847")
+        assertThat(extraction.cardNumber?.confidence).isEqualTo(ExtractionConfidence.MEDIUM)
+        assertThat(extraction.barcodeContent).isEqualTo("50320004318075588744847")
+    }
+
+    @Test
+    fun `un code-barres non numerique ne devient pas un numero de carte`() {
+        val extraction = GiftCardTextParser.parse(
+            document = ocrDocumentOf("Carrefour"),
+            today = today,
+            scannedCodes = listOf(
+                ScannedCode(ScannedCodeFormat.QR_CODE, "https://exemple.test/bon/abc"),
+            ),
+        )
+        assertThat(extraction.cardNumber).isNull()
+    }
+
     @Test
     fun `une image vide ne produit rien`() {
         val extraction = GiftCardTextParser.parse(ocrDocumentOf(), today)

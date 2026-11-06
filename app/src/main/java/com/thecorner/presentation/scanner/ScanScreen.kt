@@ -138,22 +138,22 @@ fun ScanScreen(
     }
 
     (state as? ScanUiState.Failed)?.let { failed ->
-        val isNothingFound = failed.error == DomainError.NothingRecognized
+        // Un message par cause : « rien reconnu » et « image illisible » appellent
+        // des gestes différents de la part de l'utilisateur, les confondre ne
+        // l'aide pas à s'en sortir.
+        val (titleRes, bodyRes) = when (failed.error) {
+            DomainError.NothingRecognized ->
+                R.string.scan_nothing_found_title to R.string.scan_nothing_found_body
+
+            DomainError.ImageUnreadable ->
+                R.string.scan_unreadable_title to R.string.scan_unreadable_body
+
+            else ->
+                R.string.scan_unexpected_title to R.string.scan_unexpected_body
+        }
         ConfirmDialog(
-            title = stringResource(
-                if (isNothingFound) {
-                    R.string.scan_nothing_found_title
-                } else {
-                    R.string.error_generic
-                },
-            ),
-            body = stringResource(
-                if (isNothingFound) {
-                    R.string.scan_nothing_found_body
-                } else {
-                    R.string.scan_image_unreadable
-                },
-            ),
+            title = stringResource(titleRes),
+            body = stringResource(bodyRes),
             confirmLabel = stringResource(R.string.scan_enter_manually),
             dismissLabel = stringResource(R.string.action_close),
             onConfirm = {

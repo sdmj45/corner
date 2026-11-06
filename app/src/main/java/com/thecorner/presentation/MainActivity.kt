@@ -6,7 +6,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.thecorner.BuildConfig
+import com.thecorner.core.debug.CrashReporter
 import com.thecorner.data.local.preferences.UserPreferencesRepository
+import com.thecorner.presentation.common.CrashReportDialog
 import com.thecorner.presentation.navigation.CornerApp
 import com.thecorner.presentation.theme.TheCornerTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -56,6 +63,19 @@ class MainActivity : FragmentActivity() {
         setContent {
             TheCornerTheme {
                 CornerApp()
+
+                if (BuildConfig.DEBUG) {
+                    var report by remember { mutableStateOf(CrashReporter.read(this)) }
+                    report?.let { crash ->
+                        CrashReportDialog(
+                            report = crash,
+                            onDismiss = {
+                                CrashReporter.clear(this)
+                                report = null
+                            },
+                        )
+                    }
+                }
             }
         }
     }

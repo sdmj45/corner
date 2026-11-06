@@ -52,6 +52,8 @@ data class GiftCard(
     val createdAt: Instant,
     val updatedAt: Instant,
     val archivedAt: Instant? = null,
+    /** Dernier mouvement de solde hors transaction initiale. */
+    val lastUsedAt: Instant? = null,
 ) {
     val currency: CurrencyCode get() = originalAmount.currency
 

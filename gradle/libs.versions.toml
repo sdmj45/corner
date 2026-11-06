@@ -19,6 +19,10 @@ securityCrypto = "1.1.0"
 biometric = "1.1.0"
 coroutines = "1.11.0"
 desugar = "2.1.5"
+# Alignée sur le compilateur Kotlin embarqué par AGP (2.2.10) : les versions
+# plus récentes sont compilées avec Kotlin 2.4 et produisent des métadonnées
+# que ce compilateur ne sait pas lire.
+serialization = "1.9.0"
 
 # --- Phase 2 : caméra, reconnaissance de texte et codes ---
 camerax = "1.6.2"
@@ -71,6 +75,7 @@ hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hiltEx
 hilt-ext-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltExt" }
 
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugar" }
@@ -100,3 +105,4 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 room = { id = "androidx.room", version.ref = "room" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

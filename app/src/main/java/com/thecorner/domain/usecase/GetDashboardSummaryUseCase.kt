@@ -44,8 +44,23 @@ class GetDashboardSummaryUseCase @Inject constructor(
         return combine(allCards, recentTransactions) { cards, transactions ->
             val today = clock.today()
 
-            val live = cards.filter { it.status.isLive }
-            val sameCurrency = live.filter { it.currency == referenceCurrency }
+            // Une seule définition de « expirée », partagée par les compteurs et
+            // par les listes.
+            //
+            // Le champ `status` en base ne bascule qu'au passage quotidien du
+            // travail d'entretien : s'y fier ici afficherait « 0 expirée » alors
+            // que la liste, qui calcule l'expiration à la volée, en montre une.
+            // Un compteur qui contredit ce qu'on a sous les yeux détruit la
+            // confiance dans tous les autres chiffres de l'écran.
+            val expirationByCard = cards.associate { it.id to it.expirationStatus(today) }
+
+            fun isExpired(card: GiftCard): Boolean =
+                card.status == CardStatus.EXPIRED ||
+                    (card.status.isLive && expirationByCard[card.id]?.isExpired == true)
+
+            // « Solde disponible » : le solde d'une carte expirée ne l'est plus.
+            val spendable = cards.filter { it.status.isLive && !isExpired(it) }
+            val sameCurrency = spendable.filter { it.currency == referenceCurrency }
 
             val totalOriginal = sameCurrency.fold(Money.zero(referenceCurrency)) { acc, card ->
                 acc + card.originalAmount
@@ -56,8 +71,8 @@ class GetDashboardSummaryUseCase @Inject constructor(
 
             var expiringSoon = 0
             var indeterminate = 0
-            live.forEach { card ->
-                when (val status = card.expirationStatus(today)) {
+            spendable.forEach { card ->
+                when (val status = expirationByCard[card.id]) {
                     is ExpirationStatus.ExpiresOn ->
                         if (status.isWithin(expiringWithinDays)) expiringSoon++
 
@@ -79,9 +94,9 @@ class GetDashboardSummaryUseCase @Inject constructor(
                 currency = referenceCurrency,
                 totalOriginalValue = totalOriginal,
                 totalRemainingBalance = totalRemaining,
-                activeCardCount = cards.count { it.status == CardStatus.ACTIVE },
+                activeCardCount = cards.count { it.status == CardStatus.ACTIVE && !isExpired(it) },
                 expiringSoonCount = expiringSoon,
-                expiredCount = cards.count { it.status == CardStatus.EXPIRED },
+                expiredCount = cards.count(::isExpired),
                 emptyCount = cards.count { it.status == CardStatus.EMPTY },
                 archivedCount = cards.count { it.status == CardStatus.ARCHIVED },
                 indeterminateExpirationCount = indeterminate,

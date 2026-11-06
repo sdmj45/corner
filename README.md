@@ -19,6 +19,7 @@ The Corner 解决一个具体问题：家里散落着各种礼品卡，没人记
 - 卡号与 PIN 在设备上**加密存储**，查看前需身份验证
 - 截图导入与拍照，**完全在本机**完成文字识别与条码读取
 - 二维码/条形码全屏展示，自动拉满亮度供收银台扫描
+- **可选** AI 助手：用日常语言提问，筛选和金额全部在本机计算
 - **完全离线可用**：无网络时所有核心功能照常工作
 - 不依赖任何付费服务，目标运营成本 €0/月
 
@@ -30,7 +31,7 @@ The Corner 解决一个具体问题：家里散落着各种礼品卡，没人记
 | Phase 2 | 相机、截图导入、本地 OCR、二维码/条码 | ✅ 已实现 |
 | Phase 3 | 商户官网余额查询（适配器架构） | ⬜ 未开始 |
 | Phase 4 | 家庭共享（Firebase + 端到端加密） | ⬜ 未开始 |
-| Phase 5 | 可选 AI（Gemini，BYOK） | ⬜ 未开始 |
+| Phase 5 | 可选 AI（Gemini，BYOK） | ✅ 已实现 |
 
 Phase 3–5 的接口与边界已预留，详见 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
@@ -143,8 +144,8 @@ sdk.dir=/path/to/Android/Sdk
 |---|---|
 | `assembleDebug` | ✅ 成功 |
 | `assembleRelease`（R8 + 资源裁剪） | ✅ 成功 |
-| `testDebugUnitTest` | ✅ **131 个测试，0 失败** |
-| `lintDebug` | ✅ **0 错误**，5 条提示性警告 |
+| `testDebugUnitTest` | ✅ **164 个测试，0 失败** |
+| `lintDebug` | ✅ **0 错误** |
 | `compileDebugAndroidTestKotlin` | ✅ 仪器测试编译通过（执行需真机） |
 
 **APK 体积**：ML Kit 的识别模型以原生库形式随包提供（四种 ABI 合计约 58 MB），

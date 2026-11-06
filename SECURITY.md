@@ -104,13 +104,31 @@ Android Keystore 允许设置 `setUserAuthenticationRequired(true)`，这样**�
 
 ## 7. 网络
 
-应用**不声明 `INTERNET` 权限**。这不是疏忽，而是可验证的承诺：从技术上就无法外传任何数据。
+> **Phase 5 起这一节发生了实质变化，请完整阅读。**
 
-Phase 2 引入了相机和两个 Google 的识别库，这一承诺依然成立：
+Phase 1–4 期间，应用**不声明 `INTERNET` 权限**——「数据不外传」是操作系统强制的事实。
+
+Phase 5 引入了可选的 Gemini 助手，它必然需要网络，因此 `INTERNET` 被加了回来。保证的性质
+从「操作系统强制」降级为「**代码强制 + 单一出口**」，具体如下：
+
+| 约束 | 如何保证 |
+|---|---|
+| 全应用只有一处会打开网络连接 | `GeminiClient`，唯一使用 `HttpURLConnection` 的类 |
+| 未填密钥时不会发起任何连接 | `GeminiAiProvider` 在三道检查（已启用 / 有密钥 / 未超限）之前不构造请求 |
+| 助手只收到你输入的问题 | `AiProvider` 接口只有两个**纯文本**方法，签名上就无法传入卡片或图片 |
+| 问题里误粘的机密会被拦下 | `AiSanitizer` 在发送前无条件过滤，有测试覆盖 |
+| OCR 仍然完全离线 | ML Kit 模型随 APK 打包，与网络无关 |
+
+默认状态下助手是**关闭**的。不开启、不填密钥，应用的网络行为与 Phase 4 完全一致。
+
+Phase 2 引入了相机和两个 Google 的识别库，识别本身依然完全离线：
 
 - ML Kit 使用**随 APK 打包的模型**（`text-recognition` / `barcode-scanning` 的 bundled 变体），识别在设备上完成；
-- 清单中用 `tools:node="remove"` 显式移除了依赖库可能引入的 `INTERNET`；
-- 构建后核对合并清单确认：最终权限只有 `CAMERA`、`POST_NOTIFICATIONS`、`USE_BIOMETRIC`，以及 WorkManager 带入的 `ACCESS_NETWORK_STATE` / `WAKE_LOCK` / `RECEIVE_BOOT_COMPLETED` / `FOREGROUND_SERVICE`（均不能发起网络请求）。
+- 图片从不离开设备，无论是导入的截图还是拍摄的照片。
+
+合并后清单的最终权限：`INTERNET`（仅助手）、`CAMERA`、`POST_NOTIFICATIONS`、`USE_BIOMETRIC`，
+以及 WorkManager 带入的 `ACCESS_NETWORK_STATE` / `WAKE_LOCK` / `RECEIVE_BOOT_COMPLETED` /
+`FOREGROUND_SERVICE`。
 
 ### 相机权限
 
@@ -142,14 +160,35 @@ Google 全程只能看到密文。家庭口令不经过网络，也不存储在�
 
 ---
 
-## 9. Phase 5 的 AI 隐私约束
+## 9. 助手的隐私约束（已实现）
 
 - **绝不**发送：完整卡号、PIN、可兑换的二维码/条码内容、任何凭据。
 - OCR 优先在设备上完成；只有当本地识别失败、且用户显式同意时，才考虑上传图片，且必须先在本地**涂抹**掉卡号与码。
 - 金额、余额、到期日一律由应用从本地数据库计算，AI 不得产生任何财务数字。
 - `TransactionSource` 枚举**故意不含 AI 取值**：AI 的建议必须经用户确认后作为 `MANUAL` 记录。这让"AI 直接改写余额"在类型层面不可能发生。
-- 密钥由用户自行在设置中填入（BYOK），经 Keystore 加密后存入 `EncryptedSharedPreferences`。不硬编码、不进 Git、不随 APK 分发、不同步到云端。
-- ⚠️ Gemini **免费层**的数据使用条款与付费层不同，提交的内容可能被用于改进产品。设置页会明确提示这一点。
+- 密钥由用户自行在设置中填入（BYOK），经 Keystore 加密后存入 `EncryptedSharedPreferences`。不硬编码、不进 Git、不随 APK 分发、不同步到云端。输入框做掩码，保存后只显示 `AIza••••XXXX`。
+- ⚠️ Gemini **免费层**的数据使用条款与付费层不同，提交的内容可能被用于改进产品。设置页用醒目颜色明确提示。
+
+### 为什么 AI 不可能编造金额
+
+这不是靠提示词约束的，而是结构上做不到：
+
+1. `AiProvider` 的两个方法都**只接受字符串、只返回结构化查询对象**；
+2. `AiCardQuery` 这个结构里**没有任何字段**可以放卡片名、余额或总额；
+3. 筛选和求和全部由 `AnswerCardQuestionUseCase` 在本机的 Room 上执行。
+
+即使模型完全无视系统提示词，它也**无处可写**一个编造的数字。
+
+### 图片分析：主动推迟
+
+需求中提到 AI 可协助理解复杂截图。本阶段**未实现**，这是一个有意识的取舍：
+
+要安全地做这件事，必须先在本机把图中的卡号、PIN 和可兑换码**涂抹掉**再上传。这是一项
+本身就可能出错的视觉处理——一次涂抹失败就等于把一张可兑换的卡发给了第三方。在本机 OCR
+已经够用的情况下，这个风险不值得承担。
+
+若将来实现，契约是：先跑本机 OCR 定位敏感区域 → 在位图上实际涂黑（而非仅做标记）→ 人工
+确认涂抹结果 → 才允许上传。
 
 ---
 

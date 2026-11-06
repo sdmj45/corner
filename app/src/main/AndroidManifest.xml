@@ -16,14 +16,13 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
-    <!-- Aucune permission réseau. La reconnaissance de texte et de codes
-         s'exécute sur l'appareil avec des modèles embarqués : aucune image ne
-         peut quitter le téléphone. INTERNET n'arrivera qu'en phase 3
-         (vérification de solde) et phase 4 (synchronisation), toutes deux
-         explicitement facultatives. -->
-    <uses-permission
-        android:name="android.permission.INTERNET"
-        tools:node="remove" />
+    <!-- Réseau, requis uniquement par l'assistant optionnel (phase 5).
+         La reconnaissance de texte et de codes reste intégralement sur
+         l'appareil, avec des modèles embarqués : aucune image ne part jamais.
+         L'unique classe qui ouvre une connexion est GeminiAiProvider, et elle
+         refuse de le faire tant qu'aucune clé n'a été saisie dans les réglages.
+         Voir SECURITY.md §7. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".CornerApplication"

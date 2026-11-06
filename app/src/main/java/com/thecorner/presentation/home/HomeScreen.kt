@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.QrCodeScanner
@@ -52,6 +53,7 @@ fun HomeScreen(
     onAddCard: () -> Unit,
     onSeeAllCards: () -> Unit,
     onScan: () -> Unit,
+    onAskAssistant: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -85,6 +87,7 @@ fun HomeScreen(
                     onAddCard = onAddCard,
                     onScan = onScan,
                     onSeeAllCards = onSeeAllCards,
+                    onAskAssistant = onAskAssistant,
                 )
             }
 
@@ -189,6 +192,7 @@ private fun QuickActions(
     onAddCard: () -> Unit,
     onScan: () -> Unit,
     onSeeAllCards: () -> Unit,
+    onAskAssistant: () -> Unit,
 ) {
     Column {
         SectionHeader(title = stringResource(R.string.home_quick_actions))
@@ -218,6 +222,13 @@ private fun QuickActions(
                     stringResource(R.string.home_quick_expiring),
                     Icons.Outlined.Schedule,
                     onSeeAllCards,
+                )
+            }
+            item {
+                QuickChip(
+                    stringResource(R.string.nav_assistant),
+                    Icons.Outlined.AutoAwesome,
+                    onAskAssistant,
                 )
             }
         }

@@ -294,4 +294,57 @@
     <string name="crash_title">上次崩溃（开发版）</string>
     <string name="crash_copy">复制报告</string>
     <string name="crash_dismiss">忽略</string>
+
+    <!-- 第五阶段 -->
+    <string name="nav_assistant">助手</string>
+    <string name="ai_title">助手</string>
+    <string name="ai_question_hint">输入你的问题…</string>
+    <string name="ai_ask">提问</string>
+    <string name="ai_thinking">正在理解问题…</string>
+    <string name="ai_interpretation">理解为：%1$s</string>
+    <string name="ai_computed_locally">卡片与金额均由应用在本机数据上计算得出。</string>
+    <string name="ai_no_result">没有符合条件的卡片。</string>
+    <string name="ai_result_count">%1$d 张卡片 · 合计 %2$s</string>
+    <string name="ai_target_reached">这些卡片足以支付 %1$s。</string>
+    <string name="ai_target_missing">距离 %2$s 还差 %1$s。</string>
+    <string name="ai_suggestion_1">哪些卡 30 天内到期？</string>
+    <string name="ai_suggestion_2">我一共还剩多少钱？</string>
+    <string name="ai_suggestion_3">我有哪些超市的卡？</string>
+    <string name="ai_suggestion_4">哪些卡半年没用过了？</string>
+
+    <string name="ai_state_disabled_title">助手未启用</string>
+    <string name="ai_state_disabled_body">可在设置中开启。不开启也不影响 The Corner 的任何功能。</string>
+    <string name="ai_state_missing_key_title">需要 Gemini 密钥</string>
+    <string name="ai_state_missing_key_body">请在设置中填入你自己的 API 密钥，它会加密保存在本机。</string>
+    <string name="ai_state_quota_title">已达使用上限</string>
+    <string name="ai_state_quota_body">用量已达上限，请稍后再试。应用其余功能一切正常。</string>
+    <string name="ai_open_settings">打开设置</string>
+
+    <string name="ai_error_rate_minute">短时间内请求过多，请等一分钟。</string>
+    <string name="ai_error_rate_minute_retry">请求过于频繁，请在 %1$d 秒后重试。</string>
+    <string name="ai_error_tokens">已达每分钟用量上限，请等一分钟。</string>
+    <string name="ai_error_daily">Gemini 今日额度已用完，助手明天恢复。The Corner 的其他功能仍可正常使用。</string>
+    <string name="ai_error_local_minute">已达本机限额（每分钟 %1$d 次）。</string>
+    <string name="ai_error_local_day">已达本机限额（每天 %1$d 次）。</string>
+    <string name="ai_error_invalid_key">API 密钥被拒绝，请在设置中检查。</string>
+    <string name="ai_error_network">无网络连接。助手是唯一需要联网的功能。</string>
+    <string name="ai_error_service">Gemini 服务暂时不可用。</string>
+    <string name="ai_error_model">模型「%1$s」不可用，请在设置中更换。</string>
+    <string name="ai_error_malformed">返回内容无法解析，请换个说法再试。</string>
+    <string name="ai_error_unsupported">这个问题超出了助手的能力范围。</string>
+
+    <string name="settings_section_ai">助手（可选）</string>
+    <string name="settings_ai_enabled">启用助手</string>
+    <string name="settings_ai_enabled_desc">可以用日常语言提问。关闭时，应用不会联系任何远程服务。</string>
+    <string name="settings_ai_key">Gemini API 密钥</string>
+    <string name="settings_ai_key_hint">粘贴你的密钥</string>
+    <string name="settings_ai_key_saved">已保存密钥：%1$s</string>
+    <string name="settings_ai_key_save">保存</string>
+    <string name="settings_ai_key_delete">删除密钥</string>
+    <string name="settings_ai_model">模型</string>
+    <string name="settings_ai_usage">用量：本分钟 %1$d/%2$d · 今日 %3$d/%4$d</string>
+    <string name="settings_ai_open">打开助手</string>
+    <string name="settings_ai_privacy">你的卡号、PIN 码和条码内容绝不会被发送。助手只收到你的问题；卡片和金额都在本机计算。</string>
+    <string name="settings_ai_free_tier_warning">注意：Gemini 免费层的条款与付费层不同——发送的内容可能被 Google 用于改进其产品。本应用不可能产生任何付费调用。</string>
+    <string name="settings_ai_get_key">前往 aistudio.google.com 申请密钥</string>
 </resources>

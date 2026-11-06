@@ -301,4 +301,57 @@
     <string name="crash_title">Previous crash (development build)</string>
     <string name="crash_copy">Copy report</string>
     <string name="crash_dismiss">Dismiss</string>
+
+    <!-- Phase 5 -->
+    <string name="nav_assistant">Assistant</string>
+    <string name="ai_title">Assistant</string>
+    <string name="ai_question_hint">Ask your question…</string>
+    <string name="ai_ask">Ask</string>
+    <string name="ai_thinking">Interpreting the question…</string>
+    <string name="ai_interpretation">Understood as: %1$s</string>
+    <string name="ai_computed_locally">Cards and amounts computed by the app from your local data.</string>
+    <string name="ai_no_result">No matching card.</string>
+    <string name="ai_result_count">%1$d card(s) · total %2$s</string>
+    <string name="ai_target_reached">These cards cover %1$s.</string>
+    <string name="ai_target_missing">%1$s short of %2$s.</string>
+    <string name="ai_suggestion_1">Which cards expire within 30 days?</string>
+    <string name="ai_suggestion_2">How much do I have left in total?</string>
+    <string name="ai_suggestion_3">Which supermarket cards do I have?</string>
+    <string name="ai_suggestion_4">Which cards haven\'t I used for 6 months?</string>
+
+    <string name="ai_state_disabled_title">Assistant disabled</string>
+    <string name="ai_state_disabled_body">Enable it in settings. The Corner works fully without it.</string>
+    <string name="ai_state_missing_key_title">Gemini key required</string>
+    <string name="ai_state_missing_key_body">Enter your own API key in settings. It stays encrypted on this device.</string>
+    <string name="ai_state_quota_title">Limit reached</string>
+    <string name="ai_state_quota_body">The usage cap has been reached. Try later — the rest of the app works normally.</string>
+    <string name="ai_open_settings">Open settings</string>
+
+    <string name="ai_error_rate_minute">Too many requests in a short time. Wait a minute.</string>
+    <string name="ai_error_rate_minute_retry">Too many requests. Try again in %1$d seconds.</string>
+    <string name="ai_error_tokens">Per-minute volume limit reached. Wait a minute.</string>
+    <string name="ai_error_daily">Gemini daily quota exhausted. The assistant returns tomorrow; the rest of the app works normally.</string>
+    <string name="ai_error_local_minute">Local cap reached (%1$d requests per minute).</string>
+    <string name="ai_error_local_day">Local cap reached (%1$d requests per day).</string>
+    <string name="ai_error_invalid_key">API key rejected. Check it in settings.</string>
+    <string name="ai_error_network">No connection. The assistant is the only feature that needs one.</string>
+    <string name="ai_error_service">Gemini service temporarily unavailable.</string>
+    <string name="ai_error_model">Model "%1$s" unavailable. Change it in settings.</string>
+    <string name="ai_error_malformed">Unreadable response. Try rephrasing.</string>
+    <string name="ai_error_unsupported">Question outside the assistant\'s scope.</string>
+
+    <string name="settings_section_ai">Assistant (optional)</string>
+    <string name="settings_ai_enabled">Enable the assistant</string>
+    <string name="settings_ai_enabled_desc">Lets you ask questions in plain language. When off, the app contacts no remote service.</string>
+    <string name="settings_ai_key">Gemini API key</string>
+    <string name="settings_ai_key_hint">Paste your key</string>
+    <string name="settings_ai_key_saved">Key saved: %1$s</string>
+    <string name="settings_ai_key_save">Save</string>
+    <string name="settings_ai_key_delete">Delete key</string>
+    <string name="settings_ai_model">Model</string>
+    <string name="settings_ai_usage">Usage: %1$d/%2$d this minute · %3$d/%4$d today</string>
+    <string name="settings_ai_open">Open the assistant</string>
+    <string name="settings_ai_privacy">Your card numbers, PINs and barcode contents are never sent. The assistant only receives your question; cards and amounts are computed on the device.</string>
+    <string name="settings_ai_free_tier_warning">Note: Gemini free-tier terms differ from the paid tier — content sent may be used by Google to improve its products. No paid call is possible from this app.</string>
+    <string name="settings_ai_get_key">Get a key at aistudio.google.com</string>
 </resources>

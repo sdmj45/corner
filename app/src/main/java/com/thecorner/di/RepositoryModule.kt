@@ -2,11 +2,13 @@ package com.thecorner.di
 
 import com.thecorner.core.security.AndroidKeystoreSecretCipher
 import com.thecorner.core.security.SecretCipher
+import com.thecorner.data.ai.GeminiAiProvider
 import com.thecorner.data.local.CardImageStore
 import com.thecorner.data.ocr.OcrRepositoryImpl
 import com.thecorner.data.repository.CardSecretsRepositoryImpl
 import com.thecorner.data.repository.GiftCardRepositoryImpl
 import com.thecorner.data.repository.TransactionRepositoryImpl
+import com.thecorner.domain.ai.AiProvider
 import com.thecorner.domain.repository.CardImageRepository
 import com.thecorner.domain.repository.CardSecretsRepository
 import com.thecorner.domain.repository.GiftCardRepository
@@ -50,4 +52,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCardImageRepository(impl: CardImageStore): CardImageRepository
+
+    /**
+     * Unique fournisseur d'assistance. L'interface existe pour que
+     * l'application fonctionne sans lui, pas pour en accueillir plusieurs.
+     */
+    @Binds
+    @Singleton
+    abstract fun bindAiProvider(impl: GeminiAiProvider): AiProvider
 }

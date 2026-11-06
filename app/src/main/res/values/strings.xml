@@ -323,4 +323,59 @@
     <string name="crash_title">Plantage précédent (version de développement)</string>
     <string name="crash_copy">Copier le rapport</string>
     <string name="crash_dismiss">Ignorer</string>
+
+    <!-- Phase 5 : assistant optionnel -->
+    <string name="nav_assistant">Assistant</string>
+    <string name="ai_title">Assistant</string>
+    <string name="ai_question_hint">Posez votre question…</string>
+    <string name="ai_ask">Demander</string>
+    <string name="ai_thinking">Interprétation de la question…</string>
+    <string name="ai_interpretation">Question comprise comme : %1$s</string>
+    <string name="ai_computed_locally">Cartes et montants calculés par l\'application depuis vos données locales.</string>
+    <string name="ai_no_result">Aucune carte ne correspond.</string>
+    <string name="ai_result_count">%1$d carte(s) · total %2$s</string>
+    <string name="ai_target_reached">Ces cartes couvrent %1$s.</string>
+    <string name="ai_target_missing">Il manque %1$s pour atteindre %2$s.</string>
+    <string name="ai_suggestion_1">Quelles cartes expirent dans les 30 jours ?</string>
+    <string name="ai_suggestion_2">Combien me reste-t-il au total ?</string>
+    <string name="ai_suggestion_3">Quelles cartes de supermarché ai-je ?</string>
+    <string name="ai_suggestion_4">Quelles cartes n\'ai-je pas utilisées depuis 6 mois ?</string>
+
+    <string name="ai_state_disabled_title">Assistant désactivé</string>
+    <string name="ai_state_disabled_body">Activez-le dans les réglages. The Corner fonctionne entièrement sans lui.</string>
+    <string name="ai_state_missing_key_title">Clé Gemini requise</string>
+    <string name="ai_state_missing_key_body">Saisissez votre propre clé d\'API dans les réglages. Elle reste chiffrée sur cet appareil.</string>
+    <string name="ai_state_quota_title">Limite atteinte</string>
+    <string name="ai_state_quota_body">Le plafond d\'utilisation est atteint. Réessayez plus tard — le reste de l\'application fonctionne normalement.</string>
+    <string name="ai_open_settings">Ouvrir les réglages</string>
+
+    <!-- Erreurs de l\'assistant -->
+    <string name="ai_error_rate_minute">Trop de demandes en peu de temps. Patientez une minute.</string>
+    <string name="ai_error_rate_minute_retry">Trop de demandes en peu de temps. Réessayez dans %1$d secondes.</string>
+    <string name="ai_error_tokens">Limite de volume par minute atteinte. Patientez une minute.</string>
+    <string name="ai_error_daily">Quota Gemini du jour épuisé. L\'assistant reviendra demain ; le reste de l\'application fonctionne normalement.</string>
+    <string name="ai_error_local_minute">Plafond local atteint (%1$d demandes par minute).</string>
+    <string name="ai_error_local_day">Plafond local atteint (%1$d demandes par jour).</string>
+    <string name="ai_error_invalid_key">Clé d\'API refusée. Vérifiez-la dans les réglages.</string>
+    <string name="ai_error_network">Pas de connexion. L\'assistant est la seule fonction qui en a besoin.</string>
+    <string name="ai_error_service">Service Gemini momentanément indisponible.</string>
+    <string name="ai_error_model">Modèle « %1$s » indisponible. Changez-le dans les réglages.</string>
+    <string name="ai_error_malformed">Réponse incompréhensible. Reformulez votre question.</string>
+    <string name="ai_error_unsupported">Question hors du champ de l\'assistant.</string>
+
+    <!-- Réglages de l\'assistant -->
+    <string name="settings_section_ai">Assistant (facultatif)</string>
+    <string name="settings_ai_enabled">Activer l\'assistant</string>
+    <string name="settings_ai_enabled_desc">Permet de poser des questions en langage naturel. Désactivé, l\'application ne contacte aucun service distant.</string>
+    <string name="settings_ai_key">Clé d\'API Gemini</string>
+    <string name="settings_ai_key_hint">Collez votre clé</string>
+    <string name="settings_ai_key_saved">Clé enregistrée : %1$s</string>
+    <string name="settings_ai_key_save">Enregistrer</string>
+    <string name="settings_ai_key_delete">Supprimer la clé</string>
+    <string name="settings_ai_model">Modèle</string>
+    <string name="settings_ai_usage">Utilisation : %1$d/%2$d cette minute · %3$d/%4$d aujourd\'hui</string>
+    <string name="settings_ai_open">Ouvrir l\'assistant</string>
+    <string name="settings_ai_privacy">Vos numéros de carte, codes PIN et contenus de codes-barres ne sont jamais envoyés. L\'assistant ne reçoit que votre question ; les cartes et les montants sont calculés sur l\'appareil.</string>
+    <string name="settings_ai_free_tier_warning">Attention : les conditions de l\'offre gratuite Gemini diffèrent de l\'offre payante — le contenu envoyé peut être utilisé par Google pour améliorer ses produits. Aucun appel payant n\'est possible depuis cette application.</string>
+    <string name="settings_ai_get_key">Obtenir une clé sur aistudio.google.com</string>
 </resources>

@@ -23,6 +23,7 @@ import com.thecorner.presentation.giftcards.CardDetailScreen
 import com.thecorner.presentation.giftcards.CardEditScreen
 import com.thecorner.presentation.giftcards.CardListScreen
 import com.thecorner.presentation.home.HomeScreen
+import com.thecorner.presentation.ai.AiAssistantScreen
 import com.thecorner.presentation.giftcards.CodeDisplayScreen
 import com.thecorner.presentation.scanner.CameraMode
 import com.thecorner.presentation.scanner.CameraScreen
@@ -89,6 +90,7 @@ private fun CornerNavHost(navController: NavHostController) {
                 onAddCard = { navController.navigate(Routes.CARD_NEW) },
                 onSeeAllCards = { navController.navigate(Routes.CARDS) },
                 onScan = { navController.navigate(Routes.SCAN) },
+                onAskAssistant = { navController.navigate(Routes.ASSISTANT) },
             )
         }
 
@@ -112,7 +114,19 @@ private fun CornerNavHost(navController: NavHostController) {
             HistoryScreen(onCardClick = { navController.navigate(Routes.cardDetail(it)) })
         }
 
-        composable(Routes.SETTINGS) { SettingsScreen() }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(onOpenAssistant = { navController.navigate(Routes.ASSISTANT) })
+        }
+
+        composable(Routes.ASSISTANT) {
+            AiAssistantScreen(
+                onBack = { navController.popBackStack() },
+                onOpenSettings = {
+                    navController.navigate(Routes.SETTINGS) { popUpTo(Routes.HOME) }
+                },
+                onCardClick = { navController.navigate(Routes.cardDetail(it)) },
+            )
+        }
 
         composable(Routes.CARD_NEW) {
             CardEditScreen(onDone = { navController.popBackStack() })

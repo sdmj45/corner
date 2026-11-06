@@ -30,6 +30,17 @@ data class UserPreferences(
     val hideContentInRecents: Boolean = true,
 
     val onboardingCompleted: Boolean = false,
+
+    // --- Assistant (phase 5) ---
+    /**
+     * Interrupteur principal de l'assistant.
+     *
+     * Désactivé par défaut : l'application ne contacte aucun service distant
+     * tant que l'utilisateur ne l'a pas explicitement demandé.
+     */
+    val aiEnabled: Boolean = false,
+    /** Modèle Gemini à utiliser. Modifiable si le catalogue gratuit évolue. */
+    val aiModel: String = "",
 ) {
     companion object {
         const val DEFAULT_EXPIRATION_REMINDER_DAYS = 30

@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -150,6 +151,7 @@ dependencies {
     ksp(libs.hilt.ext.compiler)
 
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
 
     // Tests unitaires JVM : volontairement limités à des bibliothèques légères.
     // Toute la logique métier est testable sans Android, donc sans Robolectric :

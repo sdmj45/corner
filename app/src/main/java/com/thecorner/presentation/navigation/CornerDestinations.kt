@@ -23,6 +23,7 @@ object Routes {
     const val CARD_NEW = "card/new"
     const val CARD_CODE = "card/{cardId}/code"
     const val CAMERA = "camera/{mode}"
+    const val ASSISTANT = "assistant"
 
     const val ARG_CARD_ID = "cardId"
     const val ARG_CAMERA_MODE = "mode"

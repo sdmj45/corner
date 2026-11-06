@@ -65,6 +65,7 @@ object GiftCardMapper {
             createdAt = Instant.ofEpochMilli(entity.createdAt),
             updatedAt = Instant.ofEpochMilli(entity.updatedAt),
             archivedAt = entity.archivedAt?.let(Instant::ofEpochMilli),
+            lastUsedAt = entity.lastUsedAt?.let(Instant::ofEpochMilli),
         )
     }
 

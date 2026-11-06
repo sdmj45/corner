@@ -40,6 +40,8 @@ class UserPreferencesRepository @Inject constructor(
         val REQUIRE_AUTH_FOR_SECRETS = booleanPreferencesKey("require_auth_for_secrets")
         val HIDE_CONTENT_IN_RECENTS = booleanPreferencesKey("hide_content_in_recents")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val AI_ENABLED = booleanPreferencesKey("ai_enabled")
+        val AI_MODEL = stringPreferencesKey("ai_model")
     }
 
     val preferences: Flow<UserPreferences> = context.dataStore.data.map(::toPreferences)
@@ -93,6 +95,10 @@ class UserPreferencesRepository @Inject constructor(
         it[Keys.ONBOARDING_COMPLETED] = completed
     }
 
+    suspend fun setAiEnabled(enabled: Boolean) = edit { it[Keys.AI_ENABLED] = enabled }
+
+    suspend fun setAiModel(model: String) = edit { it[Keys.AI_MODEL] = model.trim().take(80) }
+
     private suspend fun edit(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
         withContext(ioDispatcher) { context.dataStore.edit(block) }
     }
@@ -110,5 +116,7 @@ class UserPreferencesRepository @Inject constructor(
         requireAuthForSecrets = prefs[Keys.REQUIRE_AUTH_FOR_SECRETS] ?: true,
         hideContentInRecents = prefs[Keys.HIDE_CONTENT_IN_RECENTS] ?: true,
         onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+        aiEnabled = prefs[Keys.AI_ENABLED] ?: false,
+        aiModel = prefs[Keys.AI_MODEL].orEmpty(),
     )
 }

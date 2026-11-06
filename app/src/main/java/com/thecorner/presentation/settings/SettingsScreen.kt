@@ -13,7 +13,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Button
 import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -26,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,10 +37,14 @@ import com.thecorner.R
 import com.thecorner.data.local.preferences.UserPreferences
 import com.thecorner.presentation.common.SectionHeader
 import com.thecorner.presentation.common.VerticalSpacer
+import com.thecorner.presentation.theme.CornerAmber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    onOpenAssistant: () -> Unit = {},
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val prefs = state.preferences
     var nameField by remember { mutableStateOf(prefs.memberDisplayName) }
@@ -140,6 +147,9 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             )
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            AiSection(state = state, viewModel = viewModel, onOpenAssistant = onOpenAssistant)
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionHeader(title = stringResource(R.string.settings_section_about))
             Text(
                 text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
@@ -181,5 +191,129 @@ private fun SwitchRow(
             }
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+
+/**
+ * Réglages de l'assistant.
+ *
+ * Trois choses doivent être visibles sans avoir à chercher : que l'assistant
+ * est **facultatif**, que la clé appartient à l'utilisateur et reste sur son
+ * appareil, et que l'offre gratuite de Gemini n'a pas les mêmes conditions
+ * d'usage des données que l'offre payante.
+ */
+@Composable
+private fun AiSection(
+    state: SettingsUiState,
+    viewModel: SettingsViewModel,
+    onOpenAssistant: () -> Unit,
+) {
+    val prefs = state.preferences
+    var keyInput by remember { mutableStateOf("") }
+    var modelInput by remember(prefs.aiModel) {
+        mutableStateOf(prefs.aiModel.ifBlank { state.defaultAiModel })
+    }
+
+    Column {
+        SectionHeader(title = stringResource(R.string.settings_section_ai))
+
+        SwitchRow(
+            title = stringResource(R.string.settings_ai_enabled),
+            subtitle = stringResource(R.string.settings_ai_enabled_desc),
+            checked = prefs.aiEnabled,
+            onCheckedChange = viewModel::setAiEnabled,
+        )
+
+        if (!prefs.aiEnabled) return@Column
+
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            Text(
+                text = stringResource(R.string.settings_ai_privacy),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            VerticalSpacer(8)
+            Text(
+                text = stringResource(R.string.settings_ai_free_tier_warning),
+                style = MaterialTheme.typography.bodySmall,
+                color = CornerAmber,
+            )
+            VerticalSpacer(16)
+
+            state.aiKeyPreview?.let { preview ->
+                Text(
+                    text = stringResource(R.string.settings_ai_key_saved, preview),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                VerticalSpacer(8)
+            }
+
+            OutlinedTextField(
+                value = keyInput,
+                onValueChange = { keyInput = it },
+                label = { Text(stringResource(R.string.settings_ai_key)) },
+                placeholder = { Text(stringResource(R.string.settings_ai_key_hint)) },
+                // La clé est un secret : elle ne s'affiche pas en clair.
+                visualTransformation = PasswordVisualTransformation(),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            VerticalSpacer(8)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = {
+                        viewModel.saveAiKey(keyInput)
+                        keyInput = ""
+                    },
+                    enabled = keyInput.isNotBlank(),
+                ) { Text(stringResource(R.string.settings_ai_key_save)) }
+
+                if (state.aiKeyPreview != null) {
+                    TextButton(onClick = viewModel::deleteAiKey) {
+                        Text(stringResource(R.string.settings_ai_key_delete))
+                    }
+                }
+            }
+
+            VerticalSpacer(16)
+            OutlinedTextField(
+                value = modelInput,
+                onValueChange = {
+                    modelInput = it
+                    viewModel.setAiModel(it)
+                },
+                label = { Text(stringResource(R.string.settings_ai_model)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            VerticalSpacer(12)
+            Text(
+                text = stringResource(
+                    R.string.settings_ai_usage,
+                    state.aiUsage.requestsThisMinute,
+                    state.aiUsage.minuteLimit,
+                    state.aiUsage.requestsToday,
+                    state.aiUsage.dailyLimit,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            VerticalSpacer(12)
+            Text(
+                text = stringResource(R.string.settings_ai_get_key),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+
+            if (state.aiKeyPreview != null) {
+                VerticalSpacer(16)
+                Button(onClick = onOpenAssistant, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.settings_ai_open))
+                }
+            }
+        }
     }
 }

@@ -183,7 +183,7 @@ class AnswerCardQuestionUseCaseTest {
     @Test
     fun `une question vide n'atteint jamais le modele`() = runTest {
         val result = useCase("   ")
-        assertThat((result as AiOutcome.Failure).error).isEqualTo(AiError.Unsupported)
+        assertThat((result as AiOutcome.Failure).error).isEqualTo(AiError.Unsupported())
         assertThat(ai.receivedPrompts).isEmpty()
     }
 

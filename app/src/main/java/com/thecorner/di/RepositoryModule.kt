@@ -3,14 +3,18 @@ package com.thecorner.di
 import com.thecorner.core.security.AndroidKeystoreSecretCipher
 import com.thecorner.core.security.SecretCipher
 import com.thecorner.data.ai.GeminiAiProvider
+import com.thecorner.data.family.FirebaseAuthRepository
+import com.thecorner.data.family.FirestoreFamilyRepository
 import com.thecorner.data.local.CardImageStore
 import com.thecorner.data.ocr.OcrRepositoryImpl
 import com.thecorner.data.repository.CardSecretsRepositoryImpl
 import com.thecorner.data.repository.GiftCardRepositoryImpl
 import com.thecorner.data.repository.TransactionRepositoryImpl
 import com.thecorner.domain.ai.AiProvider
+import com.thecorner.domain.repository.AuthRepository
 import com.thecorner.domain.repository.CardImageRepository
 import com.thecorner.domain.repository.CardSecretsRepository
+import com.thecorner.domain.repository.FamilyRepository
 import com.thecorner.domain.repository.GiftCardRepository
 import com.thecorner.domain.repository.OcrRepository
 import com.thecorner.domain.repository.TransactionRepository
@@ -60,4 +64,14 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAiProvider(impl: GeminiAiProvider): AiProvider
+
+    // --- Phase 4: family sharing ---
+
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(impl: FirebaseAuthRepository): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFamilyRepository(impl: FirestoreFamilyRepository): FamilyRepository
 }

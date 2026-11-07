@@ -89,7 +89,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'families', FAMILY_A, 'members', BOB), { role: 'member', displayName: 'Bob' });
     await setDoc(doc(db, 'families', FAMILY_A, 'cards', 'card-a'), card(FAMILY_A, ALICE, 3));
     await setDoc(
-      doc(db, 'families', FAMILY_A, 'cards', 'card-a', 'transactions', 'tx-1'),
+      doc(db, 'families', FAMILY_A, 'transactions', 'tx-1'),
       transaction(FAMILY_A, 'card-a', ALICE),
     );
 
@@ -114,9 +114,7 @@ describe('Cloisonnement entre familles', () => {
   });
 
   it("un membre d'une autre famille ne peut pas lire le journal", async () => {
-    await assertFails(
-      getDocs(collection(asMallory(), 'families', FAMILY_A, 'cards', 'card-a', 'transactions')),
-    );
+    await assertFails(getDocs(collection(asMallory(), 'families', FAMILY_A, 'transactions')));
   });
 
   it("un membre d'une autre famille ne peut pas lire la liste des membres", async () => {
@@ -166,7 +164,7 @@ describe('Journal des transactions — inaltérable', () => {
   it('un membre peut ajouter une transaction', async () => {
     await assertSucceeds(
       setDoc(
-        doc(asBob(), 'families', FAMILY_A, 'cards', 'card-a', 'transactions', 'tx-2'),
+        doc(asBob(), 'families', FAMILY_A, 'transactions', 'tx-2'),
         transaction(FAMILY_A, 'card-a', BOB),
       ),
     );
@@ -175,7 +173,7 @@ describe('Journal des transactions — inaltérable', () => {
   it('personne ne peut modifier une transaction existante', async () => {
     await assertFails(
       updateDoc(
-        doc(asAlice(), 'families', FAMILY_A, 'cards', 'card-a', 'transactions', 'tx-1'),
+        doc(asAlice(), 'families', FAMILY_A, 'transactions', 'tx-1'),
         { newBalanceMinor: 999999 },
       ),
     );
@@ -183,24 +181,24 @@ describe('Journal des transactions — inaltérable', () => {
 
   it('personne ne peut supprimer une transaction', async () => {
     await assertFails(
-      deleteDoc(doc(asAlice(), 'families', FAMILY_A, 'cards', 'card-a', 'transactions', 'tx-1')),
+      deleteDoc(doc(asAlice(), 'families', FAMILY_A, 'transactions', 'tx-1')),
     );
   });
 
   it("une transaction ne peut pas être attribuée à quelqu'un d'autre", async () => {
     await assertFails(
       setDoc(
-        doc(asBob(), 'families', FAMILY_A, 'cards', 'card-a', 'transactions', 'tx-3'),
+        doc(asBob(), 'families', FAMILY_A, 'transactions', 'tx-3'),
         transaction(FAMILY_A, 'card-a', ALICE),
       ),
     );
   });
 
-  it('une transaction ne peut pas désigner une carte différente de son parent', async () => {
+  it("une transaction ne peut pas être posée dans une autre famille", async () => {
     await assertFails(
       setDoc(
-        doc(asBob(), 'families', FAMILY_A, 'cards', 'card-a', 'transactions', 'tx-4'),
-        transaction(FAMILY_A, 'card-autre', BOB),
+        doc(asBob(), 'families', FAMILY_A, 'transactions', 'tx-4'),
+        transaction(FAMILY_B, 'card-a', BOB),
       ),
     );
   });

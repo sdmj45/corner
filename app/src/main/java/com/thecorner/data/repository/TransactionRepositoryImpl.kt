@@ -10,6 +10,7 @@ import com.thecorner.data.local.dao.GiftCardDao
 import com.thecorner.data.local.dao.GiftCardTransactionDao
 import com.thecorner.data.mapper.TransactionMapper
 import com.thecorner.di.IoDispatcher
+import com.thecorner.domain.model.SyncState
 import com.thecorner.domain.model.GiftCardTransaction
 import com.thecorner.domain.repository.TransactionRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -61,7 +62,8 @@ class TransactionRepositoryImpl @Inject constructor(
                     ?: throw NoSuchElementException("Carte introuvable")
 
                 val inserted = transactionDao.insertIgnoring(
-                    TransactionMapper.toEntity(transaction),
+                    TransactionMapper.toEntity(transaction)
+                        .copy(syncState = SyncState.PENDING.name),
                 )
                 if (inserted == -1L) {
                     // Déjà présente : on renvoie la version enregistrée telle quelle.

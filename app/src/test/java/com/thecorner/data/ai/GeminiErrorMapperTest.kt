@@ -100,20 +100,39 @@ class GeminiErrorMapperTest {
     @Test
     fun `modele inconnu`() {
         val error = GeminiErrorMapper.fromHttp(404, null, "gemini-inexistant")
-        assertThat(error).isEqualTo(AiError.ModelUnavailable("gemini-inexistant"))
+        assertThat(error).isInstanceOf(AiError.ModelUnavailable::class.java)
+        assertThat((error as AiError.ModelUnavailable).model).isEqualTo("gemini-inexistant")
     }
 
     @Test
-    fun `panne serveur`() {
+    fun `a server failure keeps its status code, so the report is actionable`() {
         assertThat(GeminiErrorMapper.fromHttp(503, null, "m"))
-            .isEqualTo(AiError.ServiceUnavailable)
+            .isEqualTo(AiError.ServiceUnavailable(503))
         assertThat(GeminiErrorMapper.fromHttp(500, null, "m"))
-            .isEqualTo(AiError.ServiceUnavailable)
+            .isEqualTo(AiError.ServiceUnavailable(500))
     }
 
     @Test
     fun `requete refusee`() {
         assertThat(GeminiErrorMapper.fromHttp(400, body("""{"error":{"code":400}}"""), "m"))
-            .isEqualTo(AiError.Unsupported)
+            .isInstanceOf(AiError.Unsupported::class.java)
+    }
+
+    @Test
+    fun `the service explanation survives, because it is the only clue we get`() {
+        // The contradiction worth diagnosing: the catalogue lists a model, and
+        // calling it answers 404. Only this sentence says why.
+        val body = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"error":{"code":404,"status":"NOT_FOUND","message":"models/gemini-2.5-flash is not found for API version v1beta, or is not supported for generateContent."}}"""
+        ).jsonObject
+        val error = GeminiErrorMapper.fromHttp(404, body, "gemini-2.5-flash")
+        assertThat(error).isInstanceOf(AiError.ModelUnavailable::class.java)
+        assertThat((error as AiError.ModelUnavailable).detail).contains("API version v1beta")
+    }
+
+    @Test
+    fun `an absent explanation yields null rather than an empty line`() {
+        val error = GeminiErrorMapper.fromHttp(503, null, "m")
+        assertThat((error as AiError.ServiceUnavailable).detail).isNull()
     }
 }

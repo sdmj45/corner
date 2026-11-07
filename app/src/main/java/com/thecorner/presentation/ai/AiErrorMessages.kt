@@ -37,9 +37,21 @@ fun AiError.userMessage(): String = when (this) {
     AiError.Network -> stringResource(R.string.ai_error_network)
     AiError.Timeout -> stringResource(R.string.ai_error_timeout)
     AiError.HostUnreachable -> stringResource(R.string.ai_error_host)
-    AiError.ServiceUnavailable -> stringResource(R.string.ai_error_service)
-    is AiError.ModelUnavailable -> stringResource(R.string.ai_error_model, model)
+    is AiError.ServiceUnavailable ->
+        stringResource(R.string.ai_error_service, statusCode).withDetail(detail)
+    is AiError.ModelUnavailable ->
+        stringResource(R.string.ai_error_model, model).withDetail(detail)
     AiError.MalformedResponse -> stringResource(R.string.ai_error_malformed)
-    AiError.Unsupported -> stringResource(R.string.ai_error_unsupported)
-    is AiError.Unexpected -> stringResource(R.string.error_generic)
+    is AiError.Unsupported -> stringResource(R.string.ai_error_unsupported).withDetail(detail)
+    is AiError.Unexpected -> stringResource(R.string.ai_error_unexpected, reason)
 }
+
+/**
+ * Appends the service's own explanation beneath our message.
+ *
+ * Kept visible deliberately. A message of ours alone — "model unavailable" —
+ * leaves the user with nothing to report and nothing to act on; the service's
+ * sentence usually names the actual cause.
+ */
+private fun String.withDetail(detail: String?): String =
+    if (detail.isNullOrBlank()) this else "$this\n\n$detail"

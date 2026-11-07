@@ -26,7 +26,7 @@ import com.thecorner.data.local.entity.GiftCardTransactionEntity
         GiftCardEntity::class,
         GiftCardTransactionEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class CornerDatabase : RoomDatabase() {
@@ -52,6 +52,19 @@ abstract class CornerDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2)
+        /**
+         * Phase 4: records who entered each ledger row.
+         *
+         * Nullable, so existing rows stay valid: they were written before this
+         * device belonged to a family, and nobody can now say which member
+         * made them. Inventing an author would be worse than admitting none.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE gift_card_transactions ADD COLUMN recordedBy TEXT")
+            }
+        }
+
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
     }
 }

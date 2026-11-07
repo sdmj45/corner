@@ -38,11 +38,11 @@ object GeminiErrorMapper {
 
             statusCode == 401 || statusCode == 403 -> AiError.InvalidApiKey
 
-            statusCode == 404 -> AiError.ModelUnavailable(model)
+            statusCode == 404 -> AiError.ModelUnavailable(model, detail(message))
 
-            statusCode == 400 -> AiError.Unsupported
+            statusCode == 400 -> AiError.Unsupported(detail(message))
 
-            statusCode in 500..599 -> AiError.ServiceUnavailable
+            statusCode in 500..599 -> AiError.ServiceUnavailable(statusCode, detail(message))
 
             else -> AiError.Unexpected("HTTP $statusCode")
         }
@@ -83,6 +83,19 @@ object GeminiErrorMapper {
             else -> AiError.RateLimitPerMinute(retryAfter)
         }
     }
+
+    /**
+     * The service's explanation, trimmed to what fits on screen.
+     *
+     * Passed through rather than rewritten: a message invented by this app
+     * would hide the one piece of information that identifies the cause. The
+     * text describes the request — model name, API version, supported methods
+     * — and never its content, so nothing confidential travels with it.
+     */
+    private fun detail(message: String): String? =
+        message.trim().takeIf { it.isNotEmpty() }?.take(DETAIL_MAX_LENGTH)
+
+    private const val DETAIL_MAX_LENGTH = 300
 
     /** « 39s » → 39. */
     private fun parseRetryDelay(raw: String): Long? =

@@ -1,6 +1,7 @@
 package com.thecorner.domain.ocr
 
 import com.thecorner.domain.model.ocr.ExtractionConfidence
+import com.thecorner.domain.model.ocr.ScannedCode
 
 /** Un identifiant repéré dans le texte. */
 data class CredentialMatch(
@@ -76,6 +77,36 @@ object CardNumberDetector {
     private val digitGroup = Regex("(?<!\\d)\\d(?:[ \\u00A0\\u202F\\-.]?\\d){11,23}(?!\\d)")
 
     private val datePattern = Regex("\\b\\d{1,2}[/\\-.]\\d{1,2}[/\\-.]\\d{2,4}\\b")
+
+    /**
+     * Uses the content of a scanned code as the card number, when it plausibly
+     * is one.
+     *
+     * On most French gift vouchers the barcode or QR code encodes exactly the
+     * number printed next to it. When text recognition missed that number
+     * (glare, framing, font), or when there is no printed text at all because
+     * the user scanned the code live, this is the only source available.
+     *
+     * Deliberately conservative: only an all-digit payload of a plausible
+     * length is accepted. A QR code holding a URL, a JSON payload or a signed
+     * token is rejected rather than offered as a card number, because a wrong
+     * number is worse than an empty field — the user would trust it and
+     * discover at the till that it does not work.
+     *
+     * Offered at medium confidence: true most of the time, not always, and the
+     * UI must invite the user to check.
+     */
+    fun fromScannedCode(code: ScannedCode?): CredentialMatch? {
+        val value = code?.value?.trim().orEmpty()
+        if (value.isEmpty()) return null
+        if (!value.all(Char::isDigit)) return null
+        if (value.length !in MIN_DIGITS..MAX_DIGITS) return null
+        return CredentialMatch(
+            value = value,
+            confidence = ExtractionConfidence.MEDIUM,
+            sourceText = if (code!!.format.isTwoDimensional) "qr-code" else "barcode",
+        )
+    }
 
     fun detect(lines: List<String>, normalizedLines: List<String>): CredentialMatch? {
         var best: Pair<Int, CredentialMatch>? = null

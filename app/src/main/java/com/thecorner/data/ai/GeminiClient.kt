@@ -49,9 +49,11 @@ class GeminiClient @Inject constructor(
     /**
      * Envoie une requête et retourne le texte JSON produit par le modèle.
      *
-     * @param responseSchema schéma imposé à la réponse. Combiné à
-     *   `responseMimeType = application/json`, il contraint le modèle à
-     *   produire une structure exploitable au lieu d'une prose à analyser.
+     * @param responseSchema schema imposed on the answer. Combined with
+     *   `responseMimeType = application/json`, it constrains the model to
+     *   produce a usable structure instead of prose to be parsed.
+     * @param allowDisablingThinking internal; set to false by the single retry
+     *   that follows a model refusing a zero thinking budget.
      */
     suspend fun generateJson(
         apiKey: String,
@@ -59,7 +61,9 @@ class GeminiClient @Inject constructor(
         systemInstruction: String,
         userPrompt: String,
         responseSchema: JsonObject,
+        allowDisablingThinking: Boolean = true,
     ): AiOutcome<String> = withContext(ioDispatcher) {
+        val thinkingDisabled = allowDisablingThinking && supportsDisablingThinking(model)
         val payload = buildJsonObject {
             putJsonObject("systemInstruction") {
                 putJsonArray("parts") { add(buildJsonObject { put("text", systemInstruction) }) }
@@ -73,11 +77,23 @@ class GeminiClient @Inject constructor(
                 )
             }
             putJsonObject("generationConfig") {
-                // Température nulle : on veut une traduction déterministe de la
-                // question, pas de la créativité.
+                // Zero temperature: we want a deterministic translation of the
+                // question, not creativity.
                 put("temperature", 0)
                 put("responseMimeType", "application/json")
                 put("responseSchema", responseSchema)
+                // The answer is a small structured query. Bounding the output
+                // keeps latency low and the free quota from being burnt on a
+                // runaway response.
+                put("maxOutputTokens", MAX_OUTPUT_TOKENS)
+                if (thinkingDisabled) {
+                    // Gemini 2.5 models think before answering unless told not
+                    // to, which routinely pushes a request past thirty seconds
+                    // on the free tier. Translating a question into a
+                    // structured query needs no deliberation, so thinking is
+                    // pure latency and pure quota here.
+                    putJsonObject("thinkingConfig") { put("thinkingBudget", 0) }
+                }
             }
         }
 
@@ -108,6 +124,20 @@ class GeminiClient @Inject constructor(
 
             if (status !in 200..299) {
                 val parsed = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
+                // A single retry, and only for this one cause: some models
+                // reject a zero thinking budget outright. Retrying without it
+                // is better than leaving the assistant permanently broken on
+                // such a model. Never a loop, and never a paid fallback.
+                if (status == 400 && thinkingDisabled && body.contains("thinking", ignoreCase = true)) {
+                    return@withContext generateJson(
+                        apiKey = apiKey,
+                        model = model,
+                        systemInstruction = systemInstruction,
+                        userPrompt = userPrompt,
+                        responseSchema = responseSchema,
+                        allowDisablingThinking = false,
+                    )
+                }
                 return@withContext AiOutcome.Failure(
                     GeminiErrorMapper.fromHttp(status, parsed, model),
                 )
@@ -213,6 +243,29 @@ class GeminiClient @Inject constructor(
         const val DEFAULT_MODEL = "gemini-2.5-flash"
 
         private const val CONNECT_TIMEOUT_MS = 15_000
-        private const val READ_TIMEOUT_MS = 30_000
+
+        /**
+         * Generous read timeout.
+         *
+         * Thirty seconds was not enough: on the free tier a request routinely
+         * sits in a queue before the model even starts, and reporting a
+         * timeout for a request that would have succeeded is the worst
+         * possible outcome — the user retries, burns another slice of quota,
+         * and sees the same message.
+         */
+        private const val READ_TIMEOUT_MS = 60_000
+
+        private const val MAX_OUTPUT_TOKENS = 1024
+
+        /**
+         * Whether a zero thinking budget may be requested for this model.
+         *
+         * Only the Flash family accepts being told not to think at all; Pro
+         * enforces a minimum budget and answers 400 if asked for zero. The
+         * check is by name because the API exposes no capability descriptor,
+         * and a wrong guess is caught by the single retry at the call site.
+         */
+        fun supportsDisablingThinking(model: String): Boolean =
+            model.contains("flash", ignoreCase = true)
     }
 }

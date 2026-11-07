@@ -16,6 +16,52 @@ interface GiftCardDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(card: GiftCardEntity)
 
+    /**
+     * Reassigns every card to a new family.
+     *
+     * Run once, when this device creates or joins a family: until then the
+     * cards carry a locally generated family identifier. Without this they
+     * would stay invisible to the rest of the family, and the security rules
+     * would reject them because their familyId would not match the path.
+     *
+     * Also marks them as pending, so the next sync uploads them.
+     */
+    @Query(
+        """
+        UPDATE gift_cards
+        SET familyId = :newFamilyId, syncState = 'PENDING'
+        WHERE familyId != :newFamilyId
+        """,
+    )
+    suspend fun reassignFamily(newFamilyId: String): Int
+
+    /** Cards this device has changed and not yet published. */
+    @Query("SELECT * FROM gift_cards WHERE syncState != 'SYNCED'")
+    suspend fun getPendingCards(): List<GiftCardEntity>
+
+    /** How much is waiting to be published. Drives the sync trigger. */
+    @Query("SELECT COUNT(*) FROM gift_cards WHERE syncState != 'SYNCED'")
+    fun observePendingCount(): Flow<Int>
+
+    /**
+     * Marks a card as published at [version].
+     *
+     * Guarded by the version: if the row changed again while the upload was
+     * in flight, the write is left pending rather than being declared sent.
+     * Losing an edit here would be invisible — it would simply never reach
+     * the rest of the family.
+     */
+    @Query(
+        """
+        UPDATE gift_cards SET syncState = 'SYNCED'
+        WHERE id = :id AND version = :version AND syncState != 'SYNCED'
+        """,
+    )
+    suspend fun markSynced(id: String, version: Long): Int
+
+    @Query("UPDATE gift_cards SET remainingBalanceMinor = :balanceMinor WHERE id = :id")
+    suspend fun setProjectedBalance(id: String, balanceMinor: Long)
+
     @Update
     suspend fun update(card: GiftCardEntity): Int
 

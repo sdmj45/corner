@@ -16,6 +16,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.io.IOException
 import java.net.HttpURLConnection
+import kotlinx.coroutines.delay
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.URLEncoder
@@ -62,6 +63,7 @@ class GeminiClient @Inject constructor(
         userPrompt: String,
         responseSchema: JsonObject,
         allowDisablingThinking: Boolean = true,
+        allowCongestionRetry: Boolean = true,
     ): AiOutcome<String> = withContext(ioDispatcher) {
         val thinkingDisabled = allowDisablingThinking && supportsDisablingThinking(model)
         val payload = buildJsonObject {
@@ -136,6 +138,23 @@ class GeminiClient @Inject constructor(
                         userPrompt = userPrompt,
                         responseSchema = responseSchema,
                         allowDisablingThinking = false,
+                    )
+                }
+                // Congestion on the free tier is transient, and the service
+                // says so itself. One retry, after a short pause, catches
+                // most of it. Once only: a loop would keep a user waiting on
+                // something that is not going to clear in seconds, and this
+                // never falls back to a paid model.
+                if (status in 500..599 && allowCongestionRetry) {
+                    delay(CONGESTION_RETRY_DELAY_MS)
+                    return@withContext generateJson(
+                        apiKey = apiKey,
+                        model = model,
+                        systemInstruction = systemInstruction,
+                        userPrompt = userPrompt,
+                        responseSchema = responseSchema,
+                        allowDisablingThinking = allowDisablingThinking,
+                        allowCongestionRetry = false,
                     )
                 }
                 return@withContext AiOutcome.Failure(
@@ -256,6 +275,9 @@ class GeminiClient @Inject constructor(
         private const val READ_TIMEOUT_MS = 60_000
 
         private const val MAX_OUTPUT_TOKENS = 1024
+
+        /** Short enough not to feel like a hang, long enough for a spike to pass. */
+        private const val CONGESTION_RETRY_DELAY_MS = 2_000L
 
         /**
          * Whether a zero thinking budget may be requested for this model.

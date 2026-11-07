@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -308,6 +309,30 @@ private fun AiSection(
                     onClick = viewModel::loadAvailableModels,
                     enabled = !state.isLoadingModels,
                 ) { Text(stringResource(R.string.settings_ai_list_models)) }
+
+                // Reports where a request fails instead of leaving the user
+                // with a single word. A timeout can mean a blocked method, an
+                // unreachable host or a model that will not answer, and only
+                // separating them says which.
+                TextButton(
+                    onClick = viewModel::runDiagnostics,
+                    enabled = !state.probing,
+                ) { Text(stringResource(R.string.settings_ai_diagnose)) }
+
+                if (state.probing) {
+                    Text(
+                        text = stringResource(R.string.settings_ai_diagnose_running),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+
+                state.probes.forEach { probe ->
+                    Text(
+                        text = "${probe.label}: ${probe.millis} ms — ${probe.outcome}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
 
                 when {
                     state.isLoadingModels -> Text(

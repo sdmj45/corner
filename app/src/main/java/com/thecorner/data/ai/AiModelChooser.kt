@@ -1,21 +1,28 @@
 package com.thecorner.data.ai
 
 /**
- * Choisit un modèle par défaut dans le catalogue renvoyé par le service.
+ * Picks a default model from the catalogue the service returns.
  *
- * Pourquoi ce composant existe : un identifiant de modèle écrit en dur dans
- * l'application finit toujours par être retiré du catalogue, et l'utilisateur
- * se retrouve alors devant une erreur 404 qu'il ne peut pas corriger sans
- * connaître les identifiants exacts de l'API. On demande donc la liste au
- * service, puis on y choisit une entrée raisonnable.
+ * Why this exists: a model identifier written into the app is eventually
+ * withdrawn from the catalogue, leaving the user facing a 404 they cannot fix
+ * without knowing the exact API identifiers. So we ask the service for the
+ * list and choose a sensible entry from it.
  *
- * Critères, dans l'ordre :
- *  1. écarter les modèles qui ne servent pas à répondre à une question ;
- *  2. préférer la famille la plus économe en quota gratuit ;
- *  3. préférer une version stable à une préversion ;
- *  4. à égalité, préférer le numéro de version le plus élevé.
+ * Criteria, in order:
+ *  1. discard models that cannot answer a question at all;
+ *  2. prefer the lightest family, not the most capable one;
+ *  3. prefer a stable release over a preview;
+ *  4. on a tie, prefer the highest version number.
  *
- * Aucun appel réseau ici : la fonction est pure, donc testable.
+ * Criterion 2 is the one worth explaining, because the obvious ranking is the
+ * wrong one. The job here is turning a sentence into a small structured query
+ * — something every model in the catalogue can do. On a free tier the newest
+ * flagship is the one everyone is queuing for, so choosing it buys no accuracy
+ * and costs availability: in the field it answered 503 "high demand" while a
+ * lite model answers at once. Capability is not the scarce resource here, a
+ * free slot is.
+ *
+ * No network call: the function is pure, and therefore testable.
  */
 object AiModelChooser {
 
@@ -52,13 +59,17 @@ object AiModelChooser {
         UNSTABLE.any { model.contains(it, ignoreCase = true) }
 
     /**
-     * Plus le rang est élevé, plus le modèle est adapté : « flash » offre le
-     * quota gratuit le plus large, « pro » le plus étroit.
+     * The higher the rank, the better suited the model.
+     *
+     * Lite first, then flash, then pro — the reverse of raw capability, and
+     * deliberately so. The lighter the family, the shorter the queue on the
+     * free tier, and nothing asked of the model here needs more than the
+     * lightest can give.
      */
     private fun familyRank(model: String): Int {
         val name = model.lowercase()
         return when {
-            name.contains("flash") && !name.contains("lite") -> 3
+            name.contains("flash") && name.contains("lite") -> 3
             name.contains("flash") -> 2
             name.contains("pro") -> 1
             else -> 0

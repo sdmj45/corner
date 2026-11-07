@@ -335,7 +335,7 @@
     <string name="ai_error_local_day">Local cap reached (%1$d requests per day).</string>
     <string name="ai_error_invalid_key">API key rejected. Check it in settings.</string>
     <string name="ai_error_network">No connection. The assistant is the only feature that needs one.</string>
-    <string name="ai_error_service">Gemini service temporarily unavailable (HTTP %1$d).</string>
+    <string name="ai_error_service">Gemini service temporarily unavailable (HTTP %1$d). The model is congested: try again in a few minutes, or pick a "lite" model in settings.</string>
     <string name="ai_error_unexpected">Unexpected error: %1$s</string>
     <string name="ai_error_model">Model "%1$s" unavailable. Change it in settings.</string>
     <string name="ai_error_malformed">Unreadable response. Try rephrasing.</string>
@@ -422,4 +422,6 @@
     <string name="family_step_download_ledger">reading ledger</string>
     <string name="family_step_upload_cards">sending cards</string>
     <string name="family_step_upload_ledger">sending ledger</string>
+    <string name="settings_ai_diagnose">Diagnose the connection</string>
+    <string name="settings_ai_diagnose_running">Three probes running, up to 30 s each…</string>
 </resources>

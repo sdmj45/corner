@@ -13,9 +13,22 @@ class AiModelChooserTest {
     }
 
     @Test
-    fun `prefers full flash over flash-lite`() {
-        val picked = AiModelChooser.pickDefault(listOf("gemini-2.5-flash-lite", "gemini-2.5-flash"))
-        assertEquals("gemini-2.5-flash", picked)
+    fun `prefers flash-lite over full flash`() {
+        // Not a capability judgement. On the free tier the heavier model is
+        // the one everyone queues for: it answers 503 while lite answers.
+        // Translating a question into a structured query needs neither.
+        val picked = AiModelChooser.pickDefault(listOf("gemini-2.5-flash", "gemini-2.5-flash-lite"))
+        assertEquals("gemini-2.5-flash-lite", picked)
+    }
+
+    @Test
+    fun `prefers a lite model even when a newer heavy one exists`() {
+        // The case that actually broke: the newest flash was selected, and it
+        // was precisely the congested one.
+        val picked = AiModelChooser.pickDefault(
+            listOf("gemini-3.8-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"),
+        )
+        assertEquals("gemini-2.5-flash-lite", picked)
     }
 
     @Test

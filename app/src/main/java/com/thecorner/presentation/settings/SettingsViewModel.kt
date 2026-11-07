@@ -7,6 +7,8 @@ import com.thecorner.data.ai.AiModelChooser
 import com.thecorner.data.ai.AiUsage
 import com.thecorner.data.ai.AiUsageTracker
 import com.thecorner.data.ai.GeminiClient
+import com.thecorner.data.ai.GeminiDiagnostics
+import com.thecorner.data.ai.ProbeResult
 import com.thecorner.domain.ai.AiError
 import com.thecorner.domain.ai.AiOutcome
 import com.thecorner.domain.ai.AiProvider
@@ -30,6 +32,8 @@ data class SettingsUiState(
     val aiKeyPreview: String? = null,
     val aiUsage: AiUsage = AiUsage(),
     val availableModels: List<String> = emptyList(),
+    val probes: List<ProbeResult> = emptyList(),
+    val probing: Boolean = false,
     val isLoadingModels: Boolean = false,
     val modelsError: AiError? = null,
 ) {
@@ -42,6 +46,7 @@ class SettingsViewModel @Inject constructor(
     private val aiKeyStore: AiKeyStore,
     private val aiUsageTracker: AiUsageTracker,
     private val aiProvider: AiProvider,
+    private val diagnostics: GeminiDiagnostics,
 ) : ViewModel() {
 
     private val models = MutableStateFlow(ModelsState())
@@ -50,6 +55,8 @@ class SettingsViewModel @Inject constructor(
         val list: List<String> = emptyList(),
         val loading: Boolean = false,
         val error: AiError? = null,
+        val probes: List<ProbeResult> = emptyList(),
+        val probing: Boolean = false,
     )
 
     /** Rafraîchi après chaque écriture : la clé n'est pas dans un flux. */
@@ -71,6 +78,8 @@ class SettingsViewModel @Inject constructor(
             aiKeyPreview = preview,
             aiUsage = usage,
             availableModels = modelsState.list,
+            probes = modelsState.probes,
+            probing = modelsState.probing,
             isLoadingModels = modelsState.loading,
             modelsError = modelsState.error,
         )
@@ -137,6 +146,22 @@ class SettingsViewModel @Inject constructor(
      * sont pas les identifiants attendus par l'API.
      */
     fun loadAvailableModels() = viewModelScope.launch { refreshModels() }
+
+    /**
+     * Finds out where a failing request actually fails.
+     *
+     * Offered because the symptom is ambiguous from the outside: listing
+     * models works while asking a question times out, and only separating
+     * the method from the payload distinguishes a blocked POST from a
+     * request the model cannot digest.
+     */
+    fun runDiagnostics() = viewModelScope.launch {
+        val key = aiKeyStore.read() ?: return@launch
+        models.update { it.copy(probing = true, probes = emptyList()) }
+        val model = repository.preferences.first().aiModel.ifBlank { GeminiClient.DEFAULT_MODEL }
+        val results = diagnostics.run(key, model)
+        models.update { it.copy(probing = false, probes = results) }
+    }
 
     /**
      * Récupère le catalogue, puis réconcilie le modèle enregistré avec lui.

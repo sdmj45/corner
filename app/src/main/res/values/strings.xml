@@ -358,7 +358,7 @@
     <string name="ai_error_local_day">Plafond local atteint (%1$d demandes par jour).</string>
     <string name="ai_error_invalid_key">Clé d\'API refusée. Vérifiez-la dans les réglages.</string>
     <string name="ai_error_network">Pas de connexion. L\'assistant est la seule fonction qui en a besoin.</string>
-    <string name="ai_error_service">Service Gemini momentanément indisponible (HTTP %1$d).</string>
+    <string name="ai_error_service">Service Gemini momentanément indisponible (HTTP %1$d). Le modèle est saturé : réessayez dans quelques minutes, ou choisissez un modèle « lite » dans les réglages.</string>
     <string name="ai_error_unexpected">Erreur inattendue : %1$s</string>
     <string name="ai_error_model">Modèle « %1$s » indisponible. Changez-le dans les réglages.</string>
     <string name="ai_error_malformed">Réponse incompréhensible. Reformulez votre question.</string>
@@ -446,4 +446,6 @@
     <string name="family_step_download_ledger">lecture du journal</string>
     <string name="family_step_upload_cards">envoi des cartes</string>
     <string name="family_step_upload_ledger">envoi du journal</string>
+    <string name="settings_ai_diagnose">Diagnostiquer la connexion</string>
+    <string name="settings_ai_diagnose_running">Trois essais en cours, jusqu’à 30 s chacun…</string>
 </resources>

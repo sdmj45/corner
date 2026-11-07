@@ -28,6 +28,7 @@ import com.thecorner.presentation.giftcards.CodeDisplayScreen
 import com.thecorner.presentation.scanner.CameraMode
 import com.thecorner.presentation.scanner.CameraScreen
 import com.thecorner.presentation.scanner.ScanScreen
+import com.thecorner.presentation.family.FamilyScreen
 import com.thecorner.presentation.settings.SettingsScreen
 import com.thecorner.presentation.transactions.HistoryScreen
 
@@ -114,8 +115,15 @@ private fun CornerNavHost(navController: NavHostController) {
             HistoryScreen(onCardClick = { navController.navigate(Routes.cardDetail(it)) })
         }
 
+        composable(Routes.FAMILY) {
+            FamilyScreen(onBack = { navController.popBackStack() })
+        }
+
         composable(Routes.SETTINGS) {
-            SettingsScreen(onOpenAssistant = { navController.navigate(Routes.ASSISTANT) })
+            SettingsScreen(
+                onOpenAssistant = { navController.navigate(Routes.ASSISTANT) },
+                onOpenFamily = { navController.navigate(Routes.FAMILY) },
+            )
         }
 
         composable(Routes.ASSISTANT) {

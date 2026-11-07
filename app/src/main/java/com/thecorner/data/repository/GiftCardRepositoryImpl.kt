@@ -9,6 +9,7 @@ import com.thecorner.data.mapper.GiftCardMapper
 import com.thecorner.di.IoDispatcher
 import com.thecorner.domain.model.CardStatus
 import com.thecorner.domain.model.GiftCard
+import com.thecorner.domain.model.SyncState
 import com.thecorner.domain.model.GiftCardQuery
 import com.thecorner.domain.repository.GiftCardRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -52,7 +53,11 @@ class GiftCardRepositoryImpl @Inject constructor(
     override suspend fun createCard(card: GiftCard): DomainResult<GiftCard> =
         withContext(ioDispatcher) {
             domainCatching {
-                dao.insert(GiftCardMapper.toEntity(card))
+                // Marked for publication at the point of writing. Anything
+                // the user changes locally has to reach the rest of the
+                // family, and a row left as SYNCED would simply never be
+                // uploaded — invisibly, with nothing to notice.
+                dao.insert(GiftCardMapper.toEntity(card).copy(syncState = PENDING))
                 card
             }
         }
@@ -62,7 +67,10 @@ class GiftCardRepositoryImpl @Inject constructor(
             val existing = dao.getById(card.id)
                 ?: return@withContext DomainResult.Failure(DomainError.CardNotFound)
             domainCatching {
-                dao.update(GiftCardMapper.toEntity(card, existing = existing))
+                dao.update(
+                    GiftCardMapper.toEntity(card, existing = existing)
+                        .copy(syncState = PENDING),
+                )
                 card
             }
         }
@@ -109,3 +117,6 @@ class GiftCardRepositoryImpl @Inject constructor(
     override fun observeDistinctMerchants(): Flow<List<String>> =
         dao.observeDistinctMerchants().flowOn(ioDispatcher)
 }
+
+/** Every local write must be published; naming it once avoids forgetting it. */
+private val PENDING = SyncState.PENDING.name

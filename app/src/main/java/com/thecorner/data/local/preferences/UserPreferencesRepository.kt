@@ -50,6 +50,16 @@ class UserPreferencesRepository @Inject constructor(
         // Famille à laquelle l'enveloppe appartient : empêche d'appliquer la
         // clé d'une famille aux données d'une autre après un changement.
         val FAMILY_KEY_OWNER = stringPreferencesKey("family_key_owner")
+
+        // The family we belong to, kept locally so the screens can render it
+        // with no network. None of it is secret: a salt, an iteration count
+        // and a verifier are published parameters.
+        val FAMILY_NAME = stringPreferencesKey("family_name")
+        val FAMILY_CREATED_BY = stringPreferencesKey("family_created_by")
+        val FAMILY_CREATED_AT = stringPreferencesKey("family_created_at")
+        val FAMILY_SALT = stringPreferencesKey("family_salt")
+        val FAMILY_ITERATIONS = intPreferencesKey("family_iterations")
+        val FAMILY_VERIFIER = stringPreferencesKey("family_verifier")
     }
 
     val preferences: Flow<UserPreferences> = context.dataStore.data.map(::toPreferences)
@@ -152,6 +162,56 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setMemberId(memberId: String) = edit { it[Keys.MEMBER_ID] = memberId }
 
+    // --- Joined family, cached locally (phase 4) ---
+
+    /**
+     * The family this device belongs to, read from local storage.
+     *
+     * Deliberately not read from the server: a member must still see their
+     * family, their cards and their balances with no connectivity at all.
+     */
+    val localFamily: Flow<LocalFamilyRecord?> = context.dataStore.data.map { prefs ->
+        val id = prefs[Keys.FAMILY_ID]?.takeIf { it.isNotBlank() } ?: return@map null
+        val salt = prefs[Keys.FAMILY_SALT] ?: return@map null
+        val iterations = prefs[Keys.FAMILY_ITERATIONS] ?: return@map null
+        val verifier = prefs[Keys.FAMILY_VERIFIER] ?: return@map null
+        LocalFamilyRecord(
+            id = id,
+            name = prefs[Keys.FAMILY_NAME].orEmpty(),
+            createdBy = prefs[Keys.FAMILY_CREATED_BY].orEmpty(),
+            createdAtEpochSeconds = prefs[Keys.FAMILY_CREATED_AT]?.toLongOrNull() ?: 0L,
+            saltBase64 = salt,
+            iterations = iterations,
+            verifier = verifier,
+        )
+    }
+
+    suspend fun storeLocalFamily(record: LocalFamilyRecord) = edit {
+        it[Keys.FAMILY_ID] = record.id
+        it[Keys.FAMILY_NAME] = record.name
+        it[Keys.FAMILY_CREATED_BY] = record.createdBy
+        it[Keys.FAMILY_CREATED_AT] = record.createdAtEpochSeconds.toString()
+        it[Keys.FAMILY_SALT] = record.saltBase64
+        it[Keys.FAMILY_ITERATIONS] = record.iterations
+        it[Keys.FAMILY_VERIFIER] = record.verifier
+    }
+
+    /**
+     * Detaches this device from its family.
+     *
+     * Keeps [Keys.FAMILY_ID] as it stands: the local cards carry it, and
+     * clearing it would orphan every one of them. Leaving a family stops the
+     * sharing, it never removes a card.
+     */
+    suspend fun clearLocalFamily() = edit {
+        it.remove(Keys.FAMILY_NAME)
+        it.remove(Keys.FAMILY_CREATED_BY)
+        it.remove(Keys.FAMILY_CREATED_AT)
+        it.remove(Keys.FAMILY_SALT)
+        it.remove(Keys.FAMILY_ITERATIONS)
+        it.remove(Keys.FAMILY_VERIFIER)
+    }
+
     private suspend fun edit(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
         withContext(ioDispatcher) { context.dataStore.edit(block) }
     }
@@ -186,4 +246,20 @@ class UserPreferencesRepository @Inject constructor(
 data class SealedFamilyKey(
     val envelope: String,
     val familyId: String,
+)
+
+/**
+ * The joined family, as held on this device.
+ *
+ * Flat rather than nested so it maps directly onto DataStore, which stores
+ * scalars only.
+ */
+data class LocalFamilyRecord(
+    val id: String,
+    val name: String,
+    val createdBy: String,
+    val createdAtEpochSeconds: Long,
+    val saltBase64: String,
+    val iterations: Int,
+    val verifier: String,
 )

@@ -6,7 +6,9 @@ import com.thecorner.core.utils.DomainError
 import com.thecorner.core.utils.DomainResult
 import com.thecorner.data.ocr.ScanResultHolder
 import com.thecorner.domain.model.SourceType
+import com.thecorner.domain.model.ocr.ExtractedField
 import com.thecorner.domain.model.ocr.GiftCardExtraction
+import com.thecorner.domain.ocr.CardNumberDetector
 import com.thecorner.domain.model.ocr.ScannedCode
 import com.thecorner.domain.usecase.ExtractGiftCardFromImageUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -63,15 +65,24 @@ class ScanViewModel @Inject constructor(
     }
 
     /**
-     * Code lu en direct par la caméra.
+     * A code read live by the camera.
      *
-     * Seul le code est connu à ce stade : la proposition ne contient que lui, et
-     * l'utilisateur complète le reste dans le formulaire.
+     * Only the code is known at this point: merchant, amount and PIN are not
+     * printed inside a barcode, so the user fills those in on the form.
+     *
+     * The number itself IS proposed when the payload plausibly is one. Without
+     * that, a live scan left every visible field empty and looked to the user
+     * as though nothing had been recognised, even though the code had in fact
+     * been captured and stored.
      */
     fun acceptScannedCode(code: ScannedCode) {
         val isQr = code.format.isTwoDimensional
+        val cardNumber = CardNumberDetector.fromScannedCode(code)
         scanResultHolder.put(
             GiftCardExtraction(
+                cardNumber = cardNumber?.let {
+                    ExtractedField(it.value, it.confidence, it.sourceText)
+                },
                 qrCodeContent = code.value.takeIf { isQr },
                 barcodeContent = code.value.takeUnless { isQr },
                 barcodeFormat = code.format.takeUnless { isQr },

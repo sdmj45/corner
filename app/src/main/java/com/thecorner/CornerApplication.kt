@@ -6,6 +6,7 @@ import androidx.work.Configuration
 import com.thecorner.core.debug.CrashReporter
 import com.thecorner.core.notification.ExpirationMaintenanceWorker
 import com.thecorner.core.notification.NotificationChannels
+import com.thecorner.data.family.FamilySyncEngine
 import com.thecorner.di.ApplicationScope
 import com.thecorner.domain.usecase.ArchiveExpiredCardsUseCase
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,8 @@ class CornerApplication : Application(), Configuration.Provider {
     @Inject lateinit var archiveExpiredCards: ArchiveExpiredCardsUseCase
 
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
+
+    @Inject lateinit var familySyncEngine: FamilySyncEngine
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -43,5 +46,10 @@ class CornerApplication : Application(), Configuration.Provider {
         // lendemain. On rattrape à chaque démarrage : l'opération ne lit que les
         // cartes vivantes et n'écrit que s'il y a réellement un changement.
         applicationScope.launch { archiveExpiredCards() }
+
+        // Watches for an account and a family, and synchronises whenever both
+        // are present. Does nothing at all otherwise, which is the normal
+        // state for someone using the app on their own.
+        familySyncEngine.start()
     }
 }

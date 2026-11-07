@@ -159,31 +159,39 @@ service cloud.firestore {
                       && authoredByCaller()
                       && versionIncreases();
 
-        // L'archivage se fait par changement de statut. Une vraie suppression
-        // passe par une pierre tombale, afin qu'elle se propage au lieu que la
-        // carte ressuscite depuis l'appareil qui ne l'a pas encore apprise.
+        // Archiving is a status change. A real deletion goes through a
+        // tombstone, so that it propagates instead of the card being
+        // resurrected by a device that has not learnt about it yet.
         allow delete: if false;
+      }
 
-        // -----------------------------------------------------------------
-        // /transactions/{transactionId} — journal en ajout seul
-        // -----------------------------------------------------------------
-        match /transactions/{transactionId} {
+      // -------------------------------------------------------------------
+      // /transactions/{transactionId} — append-only ledger
+      // -------------------------------------------------------------------
+      //
+      // Deliberately a flat collection under the family rather than a
+      // sub-collection of each card: one snapshot listener then covers the
+      // whole family's ledger. Nested under cards, a device would need one
+      // listener per card, or a collection-group query whose per-document
+      // membership check costs a read for every row it examines.
+      //
+      // The owning card is carried by the giftCardId field.
+      match /transactions/{transactionId} {
 
-          allow get, list: if isMember(familyId);
+        allow get, list: if isMember(familyId);
 
-          allow create: if isMember(familyId)
-                        && familyIdMatches(familyId)
-                        && incoming().giftCardId == cardId
-                        && incoming().recordedBy == request.auth.uid
-                        && incoming().previousBalanceMinor is int
-                        && incoming().newBalanceMinor is int
-                        && incoming().currency is string;
+        allow create: if isMember(familyId)
+                      && familyIdMatches(familyId)
+                      && incoming().giftCardId is string
+                      && incoming().recordedBy == request.auth.uid
+                      && incoming().previousBalanceMinor is int
+                      && incoming().newBalanceMinor is int
+                      && incoming().currency is string;
 
-          // L'inaltérabilité du journal est garantie ici, par le serveur, et
-          // non par une convention côté application. Une erreur se corrige en
-          // ajoutant une ligne de type CORRECTION, jamais en réécrivant.
-          allow update, delete: if false;
-        }
+        // The ledger's immutability is guaranteed here, by the server, and not
+        // by a convention on the client side. A mistake is corrected by adding
+        // a CORRECTION row, never by rewriting one.
+        allow update, delete: if false;
       }
 
       // -------------------------------------------------------------------

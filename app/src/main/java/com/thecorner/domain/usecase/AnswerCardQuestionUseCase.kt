@@ -65,7 +65,7 @@ class AnswerCardQuestionUseCase @Inject constructor(
 ) {
 
     suspend operator fun invoke(question: String): AiOutcome<CardQuestionAnswer> {
-        if (question.isBlank()) return AiOutcome.Failure(AiError.Unsupported)
+        if (question.isBlank()) return AiOutcome.Failure(AiError.Unsupported())
 
         return when (val interpreted = aiProvider.interpretQuestion(question)) {
             is AiOutcome.Failure -> interpreted

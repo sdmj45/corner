@@ -45,6 +45,7 @@ import com.thecorner.presentation.theme.CornerAmber
 @Composable
 fun SettingsScreen(
     onOpenAssistant: () -> Unit = {},
+    onOpenFamily: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -142,11 +143,19 @@ fun SettingsScreen(
                     .padding(horizontal = 16.dp),
             )
             Text(
-                text = stringResource(R.string.settings_family_local),
+                text = stringResource(R.string.settings_family_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
+            Button(
+                onClick = onOpenFamily,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(stringResource(R.string.settings_family_open))
+            }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             AiSection(state = state, viewModel = viewModel, onOpenAssistant = onOpenAssistant)

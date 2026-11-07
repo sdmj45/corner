@@ -48,16 +48,37 @@ sealed interface AiError {
     data object Timeout : AiError
 
     /** Panne temporaire côté Google (500, 503). */
-    data object ServiceUnavailable : AiError
+    /**
+     * The service answered 5xx.
+     *
+     * @property statusCode kept and shown to the user. "Gemini unavailable"
+     *   on its own is undiagnosable: 503 means an overloaded model and is
+     *   worth retrying, while 500 points at a malformed request and is not.
+     */
+    data class ServiceUnavailable(val statusCode: Int, val detail: String? = null) : AiError
 
-    /** Modèle inconnu ou retiré : le nom configuré n'existe plus. */
-    data class ModelUnavailable(val model: String) : AiError
+    /**
+     * Unknown or withdrawn model: the configured name no longer resolves.
+     *
+     * @property detail the service's own explanation, passed through verbatim
+     *   and shown to the user. "Model unavailable" alone is undiagnosable when
+     *   the very same name appears in the catalogue the service just returned;
+     *   its message says which API version it looked in and which methods the
+     *   model supports, which is the only thing that resolves that
+     *   contradiction. It describes the request, never its content.
+     */
+    data class ModelUnavailable(val model: String, val detail: String? = null) : AiError
 
     /** Réponse reçue mais inexploitable (JSON invalide, champs manquants). */
     data object MalformedResponse : AiError
 
-    /** La demande a été comprise mais n'entre pas dans ce que l'assistant sait faire. */
-    data object Unsupported : AiError
+    /**
+     * The request was understood but falls outside what the assistant does.
+     *
+     * @property detail the service's explanation when the refusal came from
+     *   the service rather than from a local check.
+     */
+    data class Unsupported(val detail: String? = null) : AiError
 
     /** Erreur inattendue, conservée pour diagnostic sans donnée sensible. */
     data class Unexpected(val reason: String) : AiError

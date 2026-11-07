@@ -140,6 +140,9 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    // Bridges the Play Services Task API to coroutines, so Firebase calls
+    // are plain suspend functions instead of nested callbacks.
+    implementation(libs.kotlinx.coroutines.play.services)
 
     // Phase 2 : caméra, OCR local et codes
     implementation(libs.androidx.camera.core)

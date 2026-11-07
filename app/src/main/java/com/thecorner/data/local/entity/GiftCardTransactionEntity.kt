@@ -48,5 +48,14 @@ data class GiftCardTransactionEntity(
     val confirmed: Boolean,
     val confirmationNote: String?,
 
+    /**
+     * Account that recorded this movement.
+     *
+     * Null on rows written before the device joined a family. The security
+     * rules require it to equal the caller's own account, which is what stops
+     * one member from attributing a purchase to another.
+     */
+    val recordedBy: String? = null,
+
     val syncState: String,
 )

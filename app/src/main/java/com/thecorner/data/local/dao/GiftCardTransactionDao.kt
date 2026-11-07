@@ -18,6 +18,30 @@ interface GiftCardTransactionDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIgnoring(transaction: GiftCardTransactionEntity): Long
 
+    /** Counterpart of `GiftCardDao.reassignFamily` for the ledger. */
+    @Query(
+        """
+        UPDATE gift_card_transactions
+        SET familyId = :newFamilyId, syncState = 'PENDING'
+        WHERE familyId != :newFamilyId
+        """,
+    )
+    suspend fun reassignFamily(newFamilyId: String): Int
+
+    /** Ledger rows this device has recorded and not yet published. */
+    @Query("SELECT * FROM gift_card_transactions WHERE syncState != 'SYNCED'")
+    suspend fun getPendingTransactions(): List<GiftCardTransactionEntity>
+
+    @Query("SELECT COUNT(*) FROM gift_card_transactions WHERE syncState != 'SYNCED'")
+    fun observePendingCount(): Flow<Int>
+
+    /**
+     * A ledger row is immutable, so being published is all that can change
+     * about it — no version guard is needed here.
+     */
+    @Query("UPDATE gift_card_transactions SET syncState = 'SYNCED' WHERE id = :id")
+    suspend fun markSynced(id: String)
+
     @Query("SELECT * FROM gift_card_transactions WHERE id = :id")
     suspend fun getById(id: String): GiftCardTransactionEntity?
 

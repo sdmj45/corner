@@ -19,8 +19,19 @@ data class DashboardSummary(
     val emptyCount: Int = 0,
     val archivedCount: Int = 0,
     val indeterminateExpirationCount: Int = 0,
-    val recentlyAdded: List<GiftCard> = emptyList(),
-    val recentlyUsed: List<GiftCard> = emptyList(),
+    /**
+     * The usable cards, soonest to expire first.
+     *
+     * One list rather than "recently added" and "recently used", which
+     * overlapped: the same card appeared twice, and neither ordering answered
+     * the question the screen exists for — which card should I use before it
+     * is too late.
+     *
+     * Archived, expired and emptied cards are absent. They were previously
+     * included here while the card list hid them, so a card could sit on the
+     * home screen after the user believed they had got rid of it.
+     */
+    val cardsByExpiration: List<GiftCard> = emptyList(),
 ) {
     val totalConsumed: Money
         get() = (totalOriginalValue - totalRemainingBalance).coerceAtLeastZero()

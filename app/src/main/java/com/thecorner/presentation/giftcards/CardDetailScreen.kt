@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thecorner.R
 import com.thecorner.core.security.AuthOutcome
 import com.thecorner.core.security.BiometricGate
+import com.thecorner.domain.balance.BalanceCheckDirectory
 import com.thecorner.domain.model.CardStatus
 import com.thecorner.domain.model.GiftCard
 import com.thecorner.presentation.common.ConfirmDialog
@@ -75,6 +76,7 @@ fun CardDetailScreen(
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
     onShowCode: (String) -> Unit,
+    onCheckBalance: (String) -> Unit = {},
     onDeleted: () -> Unit,
     viewModel: CardDetailViewModel = hiltViewModel(),
 ) {
@@ -193,6 +195,19 @@ fun CardDetailScreen(
                             card.credentials.hasScannableCode
                         },
                     )
+                }
+
+                // Only offered when this merchant actually publishes a page.
+                // An action that leads nowhere is worse than no action.
+                if (BalanceCheckDirectory.forMerchant(card.merchantName) != null) {
+                    item {
+                        OutlinedButton(
+                            onClick = { onCheckBalance(card.id) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) { Text(stringResource(R.string.balance_check_action)) }
+                    }
                 }
 
                 item {

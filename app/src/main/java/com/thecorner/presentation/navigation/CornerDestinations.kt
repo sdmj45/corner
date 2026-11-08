@@ -14,6 +14,16 @@ import com.thecorner.R
 object Routes {
     const val HOME = "home"
     const val CARDS = "cards"
+
+    /**
+     * Declared route for the card list.
+     *
+     * The filter is an optional query argument, so navigating to plain
+     * "cards" from the bottom bar still matches and the tab keeps its
+     * selected state.
+     */
+    const val CARDS_ROUTE = "cards?filter={filter}"
+    const val ARG_FILTER = "filter"
     const val SCAN = "scan"
     const val HISTORY = "history"
     const val SETTINGS = "settings"
@@ -25,6 +35,7 @@ object Routes {
     const val CAMERA = "camera/{mode}"
     const val ASSISTANT = "assistant"
     const val FAMILY = "family"
+    const val CARD_BALANCE = "card/{cardId}/balance"
 
     const val ARG_CARD_ID = "cardId"
     const val ARG_CAMERA_MODE = "mode"
@@ -32,6 +43,9 @@ object Routes {
     fun cardDetail(cardId: String) = "card/$cardId"
     fun cardEdit(cardId: String) = "card/$cardId/edit"
     fun cardCode(cardId: String) = "card/$cardId/code"
+    fun cardBalance(cardId: String) = "card/$cardId/balance"
+
+    fun cards(preset: com.thecorner.domain.model.CardFilterPreset) = "cards?filter=${preset.name}"
     fun camera(mode: com.thecorner.presentation.scanner.CameraMode) = "camera/${mode.name}"
 }
 

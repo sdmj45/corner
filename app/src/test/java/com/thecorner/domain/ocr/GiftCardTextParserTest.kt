@@ -212,4 +212,151 @@ class GiftCardTextParserTest {
         assertThat(text).doesNotContain("4821")
         assertThat(text).contains("redacted")
     }
+
+    @Test
+    fun `the Decathlon voucher keeps its own amount, not the issuer's share capital`() {
+        // Reported from a real screenshot: the card is worth 44 EUR, and the
+        // legal footer announces the issuer's capital of 1 000 000 EUR. The
+        // larger figure used to win.
+        val extraction = GiftCardTextParser.parse(
+            ocrDocumentOf(
+                "DECATHLON",
+                "Votre carte cadeau !",
+                "N° de carte: 7000052509512923",
+                "PIN: 7537",
+                "D'un montant de:",
+                "44 €",
+                "Valable jusqu'au:",
+                "19/09/2028",
+                "Conditions d'utilisation:",
+                "E-carte cadeau DECATHLON émise par SPOREKA SAS (société par actions",
+                "simplifiée, siège social: 4 boulevard de Mons, 59650 VILLENEUVE D'ASCQ,",
+                "n°RCS LILLE METROPOLE 523 457 117).",
+                "Sporeka - SAS au capital de 1 000 000 €, 4 bd de Mons, 59650 VILLENEUVE",
+            ),
+            today,
+        )
+
+        assertThat(extraction.originalAmount?.value?.minorUnits).isEqualTo(4_400L)
+    }
+
+    @Test
+    fun `a label on the line above the figure still counts`() {
+        // Vouchers lay this out as a table, so the caption and the figure are
+        // almost never on the same line.
+        val extraction =
+            GiftCardTextParser.parse(ocrDocumentOf("Montant de la carte", "25,00 €", "Autre texte", "80,00 €"), today)
+
+        assertThat(extraction.originalAmount?.value?.minorUnits).isEqualTo(2_500L)
+    }
+
+    @Test
+    fun `a line above that carries its own amount is not borrowed as a label`() {
+        // Two figures in a column must not both claim the same caption.
+        val extraction = GiftCardTextParser.parse(ocrDocumentOf("Valeur : 50,00 €", "12,00 €"), today)
+
+        assertThat(extraction.originalAmount?.value?.minorUnits).isEqualTo(5_000L)
+    }
+
+    @Test
+    fun `share capital alone yields no amount rather than a wrong one`() {
+        // Nothing is better than 1 000 000 EUR: an empty field is obvious to
+        // the user, a wrong one is not.
+        val extraction = GiftCardTextParser.parse(
+            ocrDocumentOf("Carte cadeau", "SAS au capital de 1 000 000 €"),
+            today,
+        )
+
+        assertThat(extraction.originalAmount?.value).isNull()
+    }
+
+    @Test
+    fun `the Bricomarche voucher keeps 51 euros, not the range in its terms`() {
+        // Reported from a real screenshot. The terms say the card may hold
+        // "de 10€ a 150€"; the card holds 51 €. The word "montant" in that
+        // sentence used to make 10 € win.
+        val extraction = GiftCardTextParser.parse(
+            ocrDocumentOf(
+                "VOTRE E-CARTE CADEAU BRICOMARCHÉ",
+                "51,00 €",
+                "Valable jusqu'au 24/10/2027 inclus",
+                "Votre code : 5002816018973013620600",
+                "Code PIN : 0055",
+                "Valable 12 mois à compter de sa date d'activation, dans tous les magasins",
+                "Bricomarché participants. Carte non rechargeable, utilisable en une ou",
+                "plusieurs fois jusqu'à épuisement du montant crédité (de 10€ à 150€).",
+                "Carte prépayée, émise par Banque Chabrières, SA au capital de 10 080 000 €",
+            ),
+            today,
+        )
+
+        assertThat(extraction.originalAmount?.value?.minorUnits).isEqualTo(5_100L)
+    }
+
+    @Test
+    fun `a printed date beats a relative rule buried in the terms`() {
+        // The same voucher states both. The printed date is already worked
+        // out and needs no activation date; the relative rule produces a date
+        // of our own invention.
+        val extraction = GiftCardTextParser.parse(
+            ocrDocumentOf(
+                "VOTRE E-CARTE CADEAU BRICOMARCHÉ",
+                "51,00 €",
+                "Valable jusqu'au 24/10/2027 inclus",
+                "Valable 12 mois à compter de sa date d'activation, dans tous les magasins",
+            ),
+            today,
+        )
+
+        assertThat(extraction.validityRule?.value)
+            .isEqualTo(ValidityRule.FixedDate(java.time.LocalDate.of(2027, 10, 24)))
+    }
+
+    @Test
+    fun `a relative rule still applies when no date is printed`() {
+        val extraction = GiftCardTextParser.parse(
+            ocrDocumentOf("Carte cadeau", "Valable 12 mois à compter de la date d'activation"),
+            today,
+        )
+
+        assertThat(extraction.validityRule?.value)
+            .isEqualTo(ValidityRule.MonthsAfterActivation(12))
+    }
+
+    @Test
+    fun `the Bricomarche amount survives the terms wrapping across lines`() {
+        // How the screenshot actually wraps: the range is split, so "150€"
+        // sits on a line that says nothing about conditions. Only the layout
+        // still distinguishes the face value.
+        val extraction = GiftCardTextParser.parse(
+            ocrDocumentOf(
+                "REDUC FACTORY - N°XGDI6H",
+                "VOTRE E-CARTE CADEAU BRICOMARCHÉ",
+                "51,00 €",
+                "Valable jusqu'au 24/10/2027 inclus",
+                "Carte non rechargeable, utilisable en une ou plusieurs fois jusqu'à épuisement du montant crédité (de",
+                "10€ à 150€). En cas de paiement partiel, la différence peut être payée par tout autre moyen",
+            ),
+            today,
+        )
+
+        assertThat(extraction.originalAmount?.value?.minorUnits).isEqualTo(5_100L)
+    }
+
+    @Test
+    fun `the Bricomarche merchant is recognised, not the screenshot's title bar`() {
+        // "Détail de votre commande" is the banking app's own header, sitting
+        // above the card. It used to win as the merchant name.
+        val extraction = GiftCardTextParser.parse(
+            ocrDocumentOf(
+                "Détail de votre commande",
+                "REDUC FACTORY - N°XGDI6H",
+                "VOTRE E-CARTE CADEAU BRICOMARCHÉ",
+                "51,00 €",
+            ),
+            today,
+        )
+
+        assertThat(extraction.merchantName?.value).isEqualTo("Bricomarché")
+    }
 }

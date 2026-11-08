@@ -100,8 +100,14 @@ class GetDashboardSummaryUseCase @Inject constructor(
                 emptyCount = cards.count { it.status == CardStatus.EMPTY },
                 archivedCount = cards.count { it.status == CardStatus.ARCHIVED },
                 indeterminateExpirationCount = indeterminate,
-                recentlyAdded = cards.sortedByDescending { it.createdAt }.take(recentLimit),
-                recentlyUsed = usedCardIds.mapNotNull { byId[it] },
+                // Only spendable cards, soonest expiry first. A card with
+                // no determinable date goes last rather than being dropped:
+                // it still holds money and still has to be visible.
+                cardsByExpiration = spendable.sortedWith(
+                    compareBy(nullsLast()) { card ->
+                        (expirationByCard[card.id] as? ExpirationStatus.ExpiresOn)?.date
+                    },
+                ),
             )
         }
     }

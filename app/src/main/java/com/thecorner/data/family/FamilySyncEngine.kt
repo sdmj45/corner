@@ -6,8 +6,11 @@ import com.thecorner.core.utils.CurrencyCode
 import com.thecorner.data.family.FamilyDocuments.COLLECTION_CARDS
 import com.thecorner.data.family.FamilyDocuments.COLLECTION_FAMILIES
 import com.thecorner.data.family.FamilyDocuments.COLLECTION_TRANSACTIONS
+import com.thecorner.data.family.FamilyDocuments.COLLECTION_TOMBSTONES
+import com.thecorner.data.local.dao.CardTombstoneDao
 import com.thecorner.data.local.dao.GiftCardDao
 import com.thecorner.data.local.dao.GiftCardTransactionDao
+import com.thecorner.data.local.entity.CardTombstoneEntity
 import com.thecorner.data.local.preferences.UserPreferencesRepository
 import com.thecorner.data.mapper.TransactionMapper
 import com.thecorner.data.repository.BalanceProjection
@@ -60,8 +63,10 @@ sealed interface SyncStatus {
 
 /** The stages of one round, named so a failure says where it happened. */
 enum class SyncStep {
+    DOWNLOAD_TOMBSTONES,
     DOWNLOAD_CARDS,
     DOWNLOAD_LEDGER,
+    UPLOAD_TOMBSTONES,
     UPLOAD_CARDS,
     UPLOAD_LEDGER,
 }
@@ -101,12 +106,16 @@ class FamilySyncEngine @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val cardDao: GiftCardDao,
     private val transactionDao: GiftCardTransactionDao,
+    private val tombstoneDao: CardTombstoneDao,
     private val deviceCipher: SecretCipher,
     @ApplicationScope private val appScope: CoroutineScope,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
 
     private val mutex = Mutex()
+
+    private val FIELD_DELETED_AT = "deletedAt"
+    private val FIELD_DELETED_BY = "deletedBy"
 
     /** Bumped by the remote listeners; any change starts a new round. */
     private val remoteRevision = MutableStateFlow(0)
@@ -148,8 +157,11 @@ class FamilySyncEngine @Inject constructor(
                     combine(
                         cardDao.observePendingCount(),
                         transactionDao.observePendingCount(),
+                        tombstoneDao.observePendingCount(),
                         remoteRevision,
-                    ) { cards, transactions, revision -> Triple(cards, transactions, revision) }
+                    ) { cards, transactions, buried, revision ->
+                        listOf(cards, transactions, buried, revision)
+                    }
                         .distinctUntilChanged()
                         .collect { syncOnce(familyId) }
                 }
@@ -166,7 +178,11 @@ class FamilySyncEngine @Inject constructor(
      */
     private suspend fun watchRemote(familyId: String) {
         val family = firestore.collection(COLLECTION_FAMILIES).document(familyId)
-        val registrations = listOf(COLLECTION_CARDS, COLLECTION_TRANSACTIONS).map { name ->
+        val registrations = listOf(
+            COLLECTION_CARDS,
+            COLLECTION_TRANSACTIONS,
+            COLLECTION_TOMBSTONES,
+        ).map { name ->
             family.collection(name).addSnapshotListener { snapshot, error ->
                 // A listener error is not surfaced: the next manual or local
                 // trigger will retry, and sharing being briefly behind is not
@@ -219,7 +235,13 @@ class FamilySyncEngine @Inject constructor(
                 }
             }
 
-            // Download first, so a local change merges against the most recent
+            // Tombstones come first, in both directions. Learning that a card
+            // is gone before reading the card list is what stops a deletion
+            // from being undone by the very same round that should carry it.
+            stage(SyncStep.DOWNLOAD_TOMBSTONES) { pullTombstones(familyId) }
+            stage(SyncStep.UPLOAD_TOMBSTONES) { pushTombstones(familyId, uid) }
+
+            // Then download, so a local change merges against the most recent
             // known remote state instead of being rejected as stale.
             stage(SyncStep.DOWNLOAD_CARDS) { pullCards(familyId, mapper) }
             stage(SyncStep.DOWNLOAD_LEDGER) { pullLedger(familyId, mapper) }
@@ -236,11 +258,52 @@ class FamilySyncEngine @Inject constructor(
         }
     }
 
+    private suspend fun pullTombstones(familyId: String) {
+        val buried = firestore.collection(COLLECTION_FAMILIES).document(familyId)
+            .collection(COLLECTION_TOMBSTONES).get().await()
+
+        for (document in buried.documents) {
+            val data = document.data ?: continue
+            tombstoneDao.insertIgnoring(
+                CardTombstoneEntity(
+                    cardId = document.id,
+                    familyId = familyId,
+                    deletedAt = (data[FIELD_DELETED_AT] as? Number)?.toLong() ?: 0L,
+                    deletedBy = data[FIELD_DELETED_BY] as? String,
+                    syncState = "SYNCED",
+                ),
+            )
+            // Applied locally too: a member who deletes a card expects it gone
+            // from every phone, not only from theirs.
+            cardDao.getById(document.id)?.let { cardDao.deleteById(document.id) }
+        }
+    }
+
+    private suspend fun pushTombstones(familyId: String, uid: String) {
+        val family = firestore.collection(COLLECTION_FAMILIES).document(familyId)
+        for (tombstone in tombstoneDao.getPending()) {
+            family.collection(COLLECTION_TOMBSTONES).document(tombstone.cardId)
+                .set(
+                    mapOf(
+                        FIELD_DELETED_AT to tombstone.deletedAt,
+                        FIELD_DELETED_BY to uid,
+                    ),
+                ).await()
+            tombstoneDao.markSynced(tombstone.cardId)
+        }
+    }
+
     private suspend fun pullCards(familyId: String, mapper: CardSyncMapper) {
         val cards = firestore.collection(COLLECTION_FAMILIES).document(familyId)
             .collection(COLLECTION_CARDS).get().await()
 
+        // A buried identifier is never brought back. The remote document may
+        // still exist — the rules forbid deleting a card outright — so the
+        // tombstone is the only thing that keeps it from reappearing.
+        val buried = tombstoneDao.allCardIds().toSet()
+
         for (document in cards.documents) {
+            if (document.id in buried) continue
             val data = document.data ?: continue
             val local = cardDao.getById(document.id)
             val remoteStamp = SyncStamp(
@@ -270,13 +333,33 @@ class FamilySyncEngine @Inject constructor(
         val ledger = firestore.collection(COLLECTION_FAMILIES).document(familyId)
             .collection(COLLECTION_TRANSACTIONS).get().await()
 
+        // A ledger row belonging to no local card cannot be stored: the
+        // table has a foreign key on the card, and inserting one raises
+        // SQLiteConstraintException.
+        //
+        // This is not an edge case but the normal consequence of two rules
+        // meeting. The server refuses to delete a transaction — that is what
+        // makes the ledger trustworthy — while a card can be deleted and the
+        // deletion propagates. Every deleted card therefore leaves its rows
+        // behind for good, and each sync tried to re-import them.
+        //
+        // Rows for a card that has merely not arrived yet are skipped too:
+        // cards are downloaded first, so a card still missing at this point
+        // is one this device is not entitled to or does not want.
+        val known = cardDao.allIds().toSet()
+        val buried = tombstoneDao.allCardIds().toSet()
+
         for (document in ledger.documents) {
             val data = document.data ?: continue
             val entity = mapper.transactionToEntity(document.id, data) ?: continue
+            if (entity.giftCardId in buried || entity.giftCardId !in known) continue
             // insertIgnoring is what makes the union work: a row already known
             // is left exactly as it is, and the ledger never gains a duplicate
             // nor loses an entry.
-            transactionDao.insertIgnoring(entity)
+            //
+            // Guarded all the same: one unusable row must not abandon the
+            // rest of the ledger.
+            runCatching { transactionDao.insertIgnoring(entity) }
         }
     }
 
@@ -289,6 +372,7 @@ class FamilySyncEngine @Inject constructor(
         // of problem, whatever ordering mistake upstream produced it.
         cardDao.reassignFamily(familyId)
         transactionDao.reassignFamily(familyId)
+        tombstoneDao.reassignFamily(familyId)
 
         val family = firestore.collection(COLLECTION_FAMILIES).document(familyId)
 

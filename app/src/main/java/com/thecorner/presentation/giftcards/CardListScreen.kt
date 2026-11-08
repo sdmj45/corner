@@ -31,6 +31,10 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thecorner.R
+import com.thecorner.domain.model.CardFilterPreset
 import com.thecorner.domain.model.CardScope
 import com.thecorner.domain.model.GiftCardSort
 import com.thecorner.presentation.common.EmptyState
@@ -54,7 +59,7 @@ import com.thecorner.presentation.common.label
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CardListScreen(
-    initialScope: CardScope,
+    preset: CardFilterPreset,
     onCardClick: (String) -> Unit,
     onAddCard: () -> Unit,
     viewModel: CardListViewModel = hiltViewModel(),
@@ -62,11 +67,58 @@ fun CardListScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var searchText by remember { mutableStateOf("") }
     var sortMenuOpen by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
 
-    LaunchedEffect(initialScope) { viewModel.applyInitialScope(initialScope) }
+    // Leaving the screen must not leave an invisible selection armed behind
+    // it, ready to act on a later tap.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { viewModel.clearSelection() }
+    }
+
+    LaunchedEffect(preset) { viewModel.applyPreset(preset) }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.cards_delete_confirm_title)) },
+            // Spells out what goes and that the other members lose it too.
+            // Deleting several cards at once is exactly when a vague prompt
+            // costs the most.
+            text = { Text(stringResource(R.string.cards_delete_confirm_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        viewModel.deleteSelected()
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
 
     Scaffold(
         topBar = {
+            if (state.selectionMode) {
+                SelectionTopBar(
+                    count = state.selection.size,
+                    allSelected = state.allVisibleSelected,
+                    busy = state.deleting,
+                    onClose = viewModel::clearSelection,
+                    onSelectAll = { viewModel.selectAllVisible(state.cards.map { it.id }) },
+                    onDelete = { confirmDelete = true },
+                )
+                return@Scaffold
+            }
             TopAppBar(
                 title = { Text(stringResource(R.string.cards_title)) },
                 actions = {
@@ -215,11 +267,39 @@ fun CardListScreen(
                                 .onSurfaceVariant,
                         )
                     }
+                    state.activePreset?.let { preset ->
+                        item {
+                            // Named and removable. A list filtered without
+                            // saying so looks like a list that lost cards,
+                            // and a filter that failed to apply looks exactly
+                            // the same as one that applied — this tells the
+                            // two apart at a glance.
+                            FilterChip(
+                                selected = true,
+                                onClick = viewModel::clearPreset,
+                                label = { Text(presetLabel(preset)) },
+                                trailingIcon = {
+                                    Icon(Icons.Default.Close, contentDescription = null)
+                                },
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+
                     items(state.cards, key = { it.id }) { card ->
                         GiftCardRow(
                             card = card,
                             today = state.today,
-                            onClick = { onCardClick(card.id) },
+                            onClick = {
+                                if (state.selectionMode) {
+                                    viewModel.toggleSelection(card.id)
+                                } else {
+                                    onCardClick(card.id)
+                                }
+                            },
+                            onLongClick = { viewModel.toggleSelection(card.id) },
+                            selectable = state.selectionMode,
+                            selected = card.id in state.selection,
                         )
                     }
                 }
@@ -260,4 +340,56 @@ private fun SortMenu(
             )
         }
     }
+}
+
+/**
+ * The bar shown while cards are ticked.
+ *
+ * Replaces the usual one rather than sitting beside it: while a selection is
+ * armed, a tap means "add to the selection", and leaving the ordinary actions
+ * visible would invite a tap that means something else entirely.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SelectionTopBar(
+    count: Int,
+    allSelected: Boolean,
+    busy: Boolean,
+    onClose: () -> Unit,
+    onSelectAll: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    TopAppBar(
+        title = { Text(pluralStringResource(R.plurals.cards_selected, count, count)) },
+        navigationIcon = {
+            IconButton(onClick = onClose) {
+                Icon(Icons.Default.Close, stringResource(R.string.action_cancel))
+            }
+        },
+        actions = {
+            if (!allSelected) {
+                TextButton(onClick = onSelectAll) {
+                    Text(stringResource(R.string.action_select_all))
+                }
+            }
+            IconButton(onClick = onDelete, enabled = !busy) {
+                Icon(
+                    Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.action_delete),
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+    )
+}
+
+/** The name of the filter the home screen opened this list with. */
+@Composable
+private fun presetLabel(preset: CardFilterPreset): String = when (preset) {
+    CardFilterPreset.ALL -> stringResource(R.string.cards_scope_all)
+    CardFilterPreset.ACTIVE -> stringResource(R.string.home_active_cards)
+    CardFilterPreset.EXPIRING_SOON -> stringResource(R.string.home_expiring_soon)
+    CardFilterPreset.EXPIRED -> stringResource(R.string.home_expired)
+    CardFilterPreset.EMPTY -> stringResource(R.string.home_empty_cards)
+    CardFilterPreset.ARCHIVED -> stringResource(R.string.home_archived)
 }

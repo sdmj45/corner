@@ -18,6 +18,17 @@ interface GiftCardTransactionDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIgnoring(transaction: GiftCardTransactionEntity): Long
 
+    /**
+     * Removes one row.
+     *
+     * The only deletion the ledger allows, and it is restricted to rows this
+     * device has not yet published: once a row has reached the family, the
+     * server refuses to delete it and another member may already hold it.
+     * Correcting those means adding a reversal, not rewriting history.
+     */
+    @Query("DELETE FROM gift_card_transactions WHERE id = :id AND syncState != 'SYNCED'")
+    suspend fun deleteUnsyncedById(id: String): Int
+
     /** Counterpart of `GiftCardDao.reassignFamily` for the ledger. */
     @Query(
         """

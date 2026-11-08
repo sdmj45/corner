@@ -26,6 +26,14 @@ interface GiftCardRepository {
     /** Toutes les cartes non archivées, pour les traitements planifiés. */
     suspend fun getLiveCards(): List<GiftCard>
 
+    /**
+     * Cards archived as spent, whatever their balance says.
+     *
+     * Needed to undo a wrong archival: a card classified as empty is out of
+     * every ordinary list, so nothing would ever look at it again.
+     */
+    suspend fun getEmptiedCards(): List<GiftCard>
+
     /** Insère la carte et sa transaction INITIAL de manière atomique. */
     suspend fun createCard(card: GiftCard): DomainResult<GiftCard>
 

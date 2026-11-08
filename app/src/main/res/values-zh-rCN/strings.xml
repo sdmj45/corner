@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">The Corner</string>
+    <string name="app_name">The Corner Manager</string>
 
     <string name="nav_home">首页</string>
     <string name="nav_cards">我的卡片</string>
@@ -417,4 +417,36 @@
     <string name="family_step_upload_ledger">上传流水</string>
     <string name="settings_ai_diagnose">诊断连接</string>
     <string name="settings_ai_diagnose_running">正在进行三项探测，每项最多 30 秒…</string>
+    <string name="family_step_download_deletions">读取删除记录</string>
+    <string name="family_step_upload_deletions">上传删除记录</string>
+    <string name="action_select_all">全选</string>
+    <string name="cards_delete_confirm_title">确认永久删除？</string>
+    <string name="cards_delete_confirm_body">卡片及其卡号、PIN 码和全部流水将被抹除，本机和其他家庭成员那边都会删除。此操作不可撤销。</string>
+    <plurals name="cards_selected">
+        <item quantity="other">已选择 %1$d 张卡</item>
+    </plurals>
+    <string name="balance_title">余额</string>
+    <string name="balance_no_site">暂不知道 %1$s 的余额查询页。可以到店里询问。</string>
+    <string name="balance_needs_account">这家商户要求先登录它自己的账号,只有卡号和 PIN 不够。</string>
+    <string name="balance_captcha_notice">该页面会做人机验证,需要你本人完成。</string>
+    <string name="balance_unlock">解锁卡号和 PIN</string>
+    <string name="balance_copy_number">复制卡号</string>
+    <string name="balance_copy_pin">复制 PIN</string>
+    <string name="balance_copied">已复制。在输入框长按即可粘贴。</string>
+    <string name="balance_record_hint">把商户页面显示的余额抄下来。会记为「商户确认余额」,和你自己估算的区分开。</string>
+    <string name="balance_amount_label">显示的余额</string>
+    <string name="balance_record_action">记录这个余额</string>
+    <string name="balance_recorded">已记录确认余额。</string>
+    <string name="balance_check_action">在线查询余额</string>
+    <string name="balance_autofill">自动填入</string>
+    <string name="balance_filled">已填入。提交前请核对。</string>
+    <string name="balance_not_filled">这个页面的输入框认不出来。请用复制按钮。</string>
+    <string name="home_by_expiration">优先使用</string>
+    <string name="settings_section_scan_debug">最近一次图片识别</string>
+    <string name="settings_scan_debug_body">最近一次扫描识别出的文本，卡号和 PIN 已移除。卡片识别错误时请把它发来。</string>
+    <string name="settings_scan_debug_copy">复制识别文本</string>
+    <string name="history_remove_title">撤销这条记录？</string>
+    <string name="history_remove_body">余额会按「没有这条」重新计算。如果这条已经同步给家人，它会保留并追加一条冲正记录——共享账本不会被改写。</string>
+    <string name="history_removed">记录已删除。</string>
+    <string name="history_reversed">原记录保留，已追加冲正。</string>
 </resources>

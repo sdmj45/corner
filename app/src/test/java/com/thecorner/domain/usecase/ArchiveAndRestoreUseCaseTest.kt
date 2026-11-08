@@ -5,6 +5,7 @@ import com.thecorner.core.utils.DomainError
 import com.thecorner.core.utils.DomainResult
 import com.thecorner.domain.model.CardStatus
 import com.thecorner.domain.model.ValidityRule
+import com.thecorner.fake.FakeCardTombstoneDao
 import com.thecorner.fake.FakeCardImageRepository
 import com.thecorner.fake.FakeCardSecretsRepository
 import com.thecorner.fake.FakeGiftCardRepository
@@ -20,6 +21,7 @@ class ArchiveAndRestoreUseCaseTest {
     private lateinit var archive: ArchiveCardUseCase
     private lateinit var restore: RestoreCardUseCase
     private lateinit var delete: DeleteGiftCardUseCase
+    private lateinit var tombstones: FakeCardTombstoneDao
     private lateinit var secrets: FakeCardSecretsRepository
     private lateinit var images: FakeCardImageRepository
 
@@ -31,7 +33,8 @@ class ArchiveAndRestoreUseCaseTest {
         val clock = TestFixtures.clock()
         archive = ArchiveCardUseCase(cards, clock)
         restore = RestoreCardUseCase(cards, clock)
-        delete = DeleteGiftCardUseCase(cards, secrets, images)
+        tombstones = FakeCardTombstoneDao()
+        delete = DeleteGiftCardUseCase(cards, secrets, images, tombstones, clock)
     }
 
     @Test
@@ -120,5 +123,26 @@ class ArchiveAndRestoreUseCaseTest {
     fun `supprimer une carte inexistante est signale`() = runTest {
         val result = delete("inconnue")
         assertThat((result as DomainResult.Failure).error).isEqualTo(DomainError.CardNotFound)
+    }
+
+    @Test
+    fun `deleting records a tombstone, so the removal reaches the other devices`() = runTest {
+        cards.put(TestFixtures.card(remainingMinor = 4_000))
+
+        assertThat(delete("card-1")).isInstanceOf(DomainResult.Success::class.java)
+
+        // Without this row the card comes back on the next download, from a
+        // member who never learnt it was deleted.
+        assertThat(tombstones.buried.map { it.cardId }).containsExactly("card-1")
+        assertThat(tombstones.getPending()).hasSize(1)
+    }
+
+    @Test
+    fun `deleting the same card twice is not an error`() = runTest {
+        cards.put(TestFixtures.card(remainingMinor = 4_000))
+        delete("card-1")
+
+        // Two members deleting the same card is ordinary, not a conflict.
+        assertThat(tombstones.buried).hasSize(1)
     }
 }

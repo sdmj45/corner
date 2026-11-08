@@ -50,6 +50,10 @@ class GiftCardRepositoryImpl @Inject constructor(
         dao.getLiveCards().map(GiftCardMapper::toDomain)
     }
 
+    override suspend fun getEmptiedCards(): List<GiftCard> = withContext(ioDispatcher) {
+        dao.getByStatus(CardStatus.EMPTY.name).map(GiftCardMapper::toDomain)
+    }
+
     override suspend fun createCard(card: GiftCard): DomainResult<GiftCard> =
         withContext(ioDispatcher) {
             domainCatching {

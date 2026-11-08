@@ -182,4 +182,62 @@ class ArchiveExpiredCardsUseCaseTest {
         assertThat(cards.getCard("epuisee")!!.status).isEqualTo(CardStatus.EMPTY)
         assertThat(transactions.getTransactions("epuisee")).hasSize(1)
     }
+
+    @Test
+    fun `a card holding money is taken back out of the spent pile`() = runTest {
+        // The state that actually occurred: a balance briefly recomputed as
+        // zero filed the card as spent, the balance was then put right, and
+        // the status stayed behind. The card held money and appeared nowhere
+        // but under "used up".
+        cards.put(
+            TestFixtures.card(
+                id = "card-wrongly-empty",
+                originalMinor = 10_000,
+                remainingMinor = 4_000,
+                status = CardStatus.EMPTY,
+            ),
+        )
+
+        val report = useCase()
+
+        assertThat(report.restored).containsExactly("card-wrongly-empty")
+        assertThat(cards.getCard("card-wrongly-empty")!!.status).isEqualTo(CardStatus.ACTIVE)
+    }
+
+    @Test
+    fun `a genuinely spent card stays filed as spent`() = runTest {
+        cards.put(
+            TestFixtures.card(
+                id = "card-spent",
+                originalMinor = 10_000,
+                remainingMinor = 0,
+                status = CardStatus.EMPTY,
+            ),
+        )
+
+        val report = useCase()
+
+        assertThat(report.restored).isEmpty()
+        assertThat(cards.getCard("card-spent")!!.status).isEqualTo(CardStatus.EMPTY)
+    }
+
+    @Test
+    fun `a card with an unknown face value is never filed as spent`() = runTest {
+        // A card scanned from a voucher that prints no amount reads as zero.
+        // That is unknown, not spent, and archiving it would hide a card that
+        // may still hold money.
+        cards.put(
+            TestFixtures.card(
+                id = "card-unknown",
+                originalMinor = 0,
+                remainingMinor = 0,
+                status = CardStatus.ACTIVE,
+            ),
+        )
+
+        val report = useCase()
+
+        assertThat(report.emptiedArchived).isEmpty()
+        assertThat(cards.getCard("card-unknown")!!.status).isEqualTo(CardStatus.ACTIVE)
+    }
 }

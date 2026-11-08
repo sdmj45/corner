@@ -1,5 +1,6 @@
 package com.thecorner.data.ocr
 
+import com.thecorner.core.debug.OcrDebugDump
 import com.thecorner.domain.model.ocr.GiftCardExtraction
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,5 +32,21 @@ class ScanResultHolder @Inject constructor() {
 
     fun clear() {
         pending = null
+    }
+
+    /**
+     * The redacted text of the last analysis, kept for diagnosis.
+     *
+     * Survives [consume] on purpose: it is read long after the card has been
+     * saved, when the user notices the merchant or the amount came out wrong.
+     * Memory only, never written to disk, and already stripped of card
+     * numbers and PINs by [OcrDebugDump].
+     */
+    @Volatile
+    var lastRecognisedText: String? = null
+        private set
+
+    fun recordRecognisedText(lines: List<String>) {
+        lastRecognisedText = OcrDebugDump.render(lines)
     }
 }

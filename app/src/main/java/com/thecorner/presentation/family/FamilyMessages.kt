@@ -69,6 +69,8 @@ fun syncStatusText(status: SyncStatus): String = when (status) {
 /** Which stage failed. Untranslated on purpose: it is a diagnostic, not prose. */
 @Composable
 private fun stepLabel(step: SyncStep): String = when (step) {
+    SyncStep.DOWNLOAD_TOMBSTONES -> stringResource(R.string.family_step_download_deletions)
+    SyncStep.UPLOAD_TOMBSTONES -> stringResource(R.string.family_step_upload_deletions)
     SyncStep.DOWNLOAD_CARDS -> stringResource(R.string.family_step_download_cards)
     SyncStep.DOWNLOAD_LEDGER -> stringResource(R.string.family_step_download_ledger)
     SyncStep.UPLOAD_CARDS -> stringResource(R.string.family_step_upload_cards)

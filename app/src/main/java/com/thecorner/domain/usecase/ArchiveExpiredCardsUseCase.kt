@@ -10,11 +10,15 @@ import javax.inject.Inject
 /** Compte rendu d'une passe d'archivage automatique. */
 data class AutoArchiveReport(
     val expiredArchived: List<String> = emptyList(),
+    /** Cards spent down to nothing, archived as EMPTY. */
+    val emptiedArchived: List<String> = emptyList(),
+    /** Cards wrongly filed as spent that were put back in circulation. */
+    val restored: List<String> = emptyList(),
     val skippedIndeterminate: List<String> = emptyList(),
     val failures: List<String> = emptyList(),
 ) {
-    val changedCount: Int get() = expiredArchived.size
-    val hasChanges: Boolean get() = expiredArchived.isNotEmpty()
+    val changedCount: Int get() = expiredArchived.size + emptiedArchived.size + restored.size
+    val hasChanges: Boolean get() = changedCount > 0
 }
 
 /**
@@ -40,6 +44,7 @@ class ArchiveExpiredCardsUseCase @Inject constructor(
         val now = clock.now()
 
         val expired = mutableListOf<String>()
+        val emptied = mutableListOf<String>()
         val indeterminate = mutableListOf<String>()
         val failures = mutableListOf<String>()
 
@@ -66,10 +71,63 @@ class ArchiveExpiredCardsUseCase @Inject constructor(
                 ExpirationStatus.NeverExpires,
                 -> Unit
             }
+
+            // A card spent down to nothing also leaves the active list.
+            //
+            // The condition is narrower than "balance is zero". A card whose
+            // face value was never recorded also reads as zero, and that is
+            // not a spent card — it is an unknown one, the ordinary state
+            // right after scanning something that does not print its amount.
+            // Archiving those would hide cards that still hold money.
+            if (card.remainingBalance.isZero &&
+                card.originalAmount.isPositive &&
+                card.status != CardStatus.EMPTY &&
+                card.status != CardStatus.EXPIRED
+            ) {
+                val result = repository.setStatus(
+                    id = card.id,
+                    status = CardStatus.EMPTY,
+                    archivedAt = now,
+                    updatedAt = now,
+                )
+                when (result) {
+                    is DomainResult.Success -> emptied += card.id
+                    is DomainResult.Failure -> failures += card.id
+                }
+            }
+        }
+
+        // A card holding money is not spent, whatever its status says.
+        //
+        // This undoes a wrong archival rather than preventing one. A balance
+        // briefly recomputed as zero — an empty ledger used to produce that —
+        // filed the card as spent, and fixing the balance afterwards left the
+        // status behind: the card held money and sat under "used up", visible
+        // nowhere else.
+        //
+        // The rule earns its place beyond that repair: reloading a spent card
+        // should bring it back by itself, with nobody having to notice.
+        val restored = mutableListOf<String>()
+        repository.getEmptiedCards().forEach { card ->
+            if (!card.remainingBalance.isPositive) return@forEach
+            if (card.expirationStatus(today).isExpired) return@forEach
+
+            val result = repository.setStatus(
+                id = card.id,
+                status = CardStatus.ACTIVE,
+                archivedAt = null,
+                updatedAt = now,
+            )
+            when (result) {
+                is DomainResult.Success -> restored += card.id
+                is DomainResult.Failure -> failures += card.id
+            }
         }
 
         return AutoArchiveReport(
             expiredArchived = expired,
+            emptiedArchived = emptied,
+            restored = restored,
             skippedIndeterminate = indeterminate,
             failures = failures,
         )

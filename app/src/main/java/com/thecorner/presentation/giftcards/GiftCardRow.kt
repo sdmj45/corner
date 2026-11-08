@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,26 +42,44 @@ import java.time.LocalDate
  * cherche l'information devant une caisse. La jauge donne instantanément la part
  * consommée sans lire les chiffres.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GiftCardRow(
     card: GiftCard,
     today: LocalDate,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    selectable: Boolean = false,
+    selected: Boolean = false,
 ) {
     val expiration = card.expirationStatus(today)
     val accent = expirationAccent(expiration, card.status)
 
+    // The non-clickable Card overload throughout, with every gesture on the
+    // modifier. Card's own onClick would swallow the press before
+    // combinedClickable ever saw it, and a long press would never arrive.
     Card(
-        modifier = modifier.fillMaxWidth(),
-        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick ?: {}),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (selectable) {
+                    // Shown rather than only tinting the card: a colour alone
+                    // is not a state anyone can read reliably.
+                    Checkbox(checked = selected, onCheckedChange = { onClick() })
+                    HorizontalSpacer(4)
+                }
                 MerchantAvatar(card.merchantName)
                 HorizontalSpacer(12)
 

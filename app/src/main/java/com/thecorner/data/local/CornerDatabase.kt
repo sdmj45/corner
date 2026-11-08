@@ -4,6 +4,8 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.thecorner.data.local.dao.CardTombstoneDao
+import com.thecorner.data.local.entity.CardTombstoneEntity
 import com.thecorner.data.local.dao.GiftCardDao
 import com.thecorner.data.local.dao.GiftCardTransactionDao
 import com.thecorner.data.local.entity.GiftCardEntity
@@ -25,8 +27,9 @@ import com.thecorner.data.local.entity.GiftCardTransactionEntity
     entities = [
         GiftCardEntity::class,
         GiftCardTransactionEntity::class,
+        CardTombstoneEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class CornerDatabase : RoomDatabase() {
@@ -34,6 +37,8 @@ abstract class CornerDatabase : RoomDatabase() {
     abstract fun giftCardDao(): GiftCardDao
 
     abstract fun giftCardTransactionDao(): GiftCardTransactionDao
+
+    abstract fun cardTombstoneDao(): CardTombstoneDao
 
     companion object {
         const val DATABASE_NAME = "the_corner.db"
@@ -65,6 +70,29 @@ abstract class CornerDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+        /**
+         * Phase 4: deletions that propagate.
+         *
+         * A deleted card used to come back on the next download, because the
+         * other members had no way of learning it was gone. The tombstone
+         * carries that fact and nothing else.
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS card_tombstones (
+                        cardId TEXT NOT NULL PRIMARY KEY,
+                        familyId TEXT NOT NULL,
+                        deletedAt INTEGER NOT NULL,
+                        deletedBy TEXT,
+                        syncState TEXT NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
     }
 }

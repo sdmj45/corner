@@ -92,6 +92,8 @@ object MerchantDictionary {
         merchant("IKEA", MerchantCategory.HOME, "ikea"),
         merchant("Leroy Merlin", MerchantCategory.HOME),
         merchant("Castorama", MerchantCategory.HOME),
+        merchant("Bricomarché", MerchantCategory.HOME, "bricomarche", "brico marche"),
+        merchant("Bricorama", MerchantCategory.HOME),
         merchant("Brico Dépôt", MerchantCategory.HOME, "brico depot"),
         merchant("But", MerchantCategory.HOME, "but.fr"),
         merchant("Conforama", MerchantCategory.HOME),

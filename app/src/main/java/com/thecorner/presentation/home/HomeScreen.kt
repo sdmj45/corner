@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thecorner.R
+import com.thecorner.domain.model.CardFilterPreset
 import com.thecorner.domain.model.DashboardSummary
 import com.thecorner.domain.model.GiftCard
 import com.thecorner.presentation.common.EmptyState
@@ -51,7 +52,7 @@ import java.time.LocalDate
 fun HomeScreen(
     onCardClick: (String) -> Unit,
     onAddCard: () -> Unit,
-    onSeeAllCards: () -> Unit,
+    onOpenCards: (CardFilterPreset) -> Unit,
     onScan: () -> Unit,
     onAskAssistant: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -86,30 +87,33 @@ fun HomeScreen(
                 QuickActions(
                     onAddCard = onAddCard,
                     onScan = onScan,
-                    onSeeAllCards = onSeeAllCards,
+                    onOpenCards = onOpenCards,
                     onAskAssistant = onAskAssistant,
                 )
             }
 
-            item { StatGrid(summary = state.summary, onSeeAllCards = onSeeAllCards) }
+            item { StatGrid(summary = state.summary, onOpenCards = onOpenCards) }
 
-            if (state.summary.recentlyAdded.isNotEmpty()) {
+            // One list, ordered by what matters: use it before it expires.
+            // Two overlapping lists showed the same card twice and answered
+            // no question the user was actually asking.
+            if (state.summary.cardsByExpiration.isNotEmpty()) {
                 item {
                     SectionHeader(
-                        title = stringResource(R.string.home_recently_added),
+                        title = stringResource(R.string.home_by_expiration),
                         action = {
-                            TextButton(onClick = onSeeAllCards) {
+                            TextButton(onClick = { onOpenCards(CardFilterPreset.ALL) }) {
                                 Text(stringResource(R.string.cards_scope_all))
                             }
                         },
                     )
                 }
-                recentCards("added", state.summary.recentlyAdded, state.today, onCardClick)
-            }
-
-            if (state.summary.recentlyUsed.isNotEmpty()) {
-                item { SectionHeader(title = stringResource(R.string.home_recently_used)) }
-                recentCards("used", state.summary.recentlyUsed, state.today, onCardClick)
+                recentCards(
+                    "expiry",
+                    state.summary.cardsByExpiration,
+                    state.today,
+                    onCardClick,
+                )
             }
         }
     }
@@ -191,7 +195,7 @@ private fun SmallFigure(label: String, value: String) {
 private fun QuickActions(
     onAddCard: () -> Unit,
     onScan: () -> Unit,
-    onSeeAllCards: () -> Unit,
+    onOpenCards: (CardFilterPreset) -> Unit,
     onAskAssistant: () -> Unit,
 ) {
     Column {
@@ -221,7 +225,7 @@ private fun QuickActions(
                 QuickChip(
                     stringResource(R.string.home_quick_expiring),
                     Icons.Outlined.Schedule,
-                    onSeeAllCards,
+                    { onOpenCards(CardFilterPreset.EXPIRING_SOON) },
                 )
             }
             item {
@@ -251,28 +255,28 @@ private fun QuickChip(
 }
 
 @Composable
-private fun StatGrid(summary: DashboardSummary, onSeeAllCards: () -> Unit) {
+private fun StatGrid(summary: DashboardSummary, onOpenCards: (CardFilterPreset) -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             com.thecorner.presentation.common.StatTile(
                 label = stringResource(R.string.home_active_cards),
                 value = summary.activeCardCount.toString(),
                 modifier = Modifier.weight(1f),
-                onClick = onSeeAllCards,
+                onClick = { onOpenCards(CardFilterPreset.ACTIVE) },
             )
             com.thecorner.presentation.common.StatTile(
                 label = stringResource(R.string.home_expiring_soon),
                 value = summary.expiringSoonCount.toString(),
                 modifier = Modifier.weight(1f),
                 emphasisColor = if (summary.expiringSoonCount > 0) CornerAmber else null,
-                onClick = onSeeAllCards,
+                onClick = { onOpenCards(CardFilterPreset.EXPIRING_SOON) },
             )
             com.thecorner.presentation.common.StatTile(
                 label = stringResource(R.string.home_expired),
                 value = summary.expiredCount.toString(),
                 modifier = Modifier.weight(1f),
                 emphasisColor = if (summary.expiredCount > 0) CornerRed else null,
-                onClick = onSeeAllCards,
+                onClick = { onOpenCards(CardFilterPreset.EXPIRED) },
             )
         }
         VerticalSpacer(8)
@@ -281,20 +285,20 @@ private fun StatGrid(summary: DashboardSummary, onSeeAllCards: () -> Unit) {
                 label = stringResource(R.string.home_empty_cards),
                 value = summary.emptyCount.toString(),
                 modifier = Modifier.weight(1f),
-                onClick = onSeeAllCards,
+                onClick = { onOpenCards(CardFilterPreset.EMPTY) },
             )
             com.thecorner.presentation.common.StatTile(
                 label = stringResource(R.string.home_archived),
                 value = summary.archivedCount.toString(),
                 modifier = Modifier.weight(1f),
-                onClick = onSeeAllCards,
+                onClick = { onOpenCards(CardFilterPreset.ARCHIVED) },
             )
             com.thecorner.presentation.common.StatTile(
                 label = stringResource(R.string.home_incomplete),
                 value = summary.indeterminateExpirationCount.toString(),
                 modifier = Modifier.weight(1f),
                 emphasisColor = if (summary.indeterminateExpirationCount > 0) CornerAmber else null,
-                onClick = onSeeAllCards,
+                onClick = { onOpenCards(CardFilterPreset.ALL) },
             )
         }
     }

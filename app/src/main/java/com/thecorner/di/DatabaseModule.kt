@@ -3,6 +3,7 @@ package com.thecorner.di
 import android.content.Context
 import androidx.room.Room
 import com.thecorner.data.local.CornerDatabase
+import com.thecorner.data.local.dao.CardTombstoneDao
 import com.thecorner.data.local.dao.GiftCardDao
 import com.thecorner.data.local.dao.GiftCardTransactionDao
 import dagger.Module
@@ -35,6 +36,10 @@ object DatabaseModule {
 
     @Provides
     fun provideGiftCardDao(database: CornerDatabase): GiftCardDao = database.giftCardDao()
+
+    @Provides
+    fun provideTombstoneDao(database: CornerDatabase): CardTombstoneDao =
+        database.cardTombstoneDao()
 
     @Provides
     fun provideTransactionDao(database: CornerDatabase): GiftCardTransactionDao =

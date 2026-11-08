@@ -8,6 +8,7 @@ import com.thecorner.data.ai.AiUsage
 import com.thecorner.data.ai.AiUsageTracker
 import com.thecorner.data.ai.GeminiClient
 import com.thecorner.data.ai.GeminiDiagnostics
+import com.thecorner.data.ocr.ScanResultHolder
 import com.thecorner.data.ai.ProbeResult
 import com.thecorner.domain.ai.AiError
 import com.thecorner.domain.ai.AiOutcome
@@ -34,6 +35,8 @@ data class SettingsUiState(
     val availableModels: List<String> = emptyList(),
     val probes: List<ProbeResult> = emptyList(),
     val probing: Boolean = false,
+    /** Redacted text of the last scan, for reporting a misread card. */
+    val lastRecognisedText: String? = null,
     val isLoadingModels: Boolean = false,
     val modelsError: AiError? = null,
 ) {
@@ -47,6 +50,7 @@ class SettingsViewModel @Inject constructor(
     private val aiUsageTracker: AiUsageTracker,
     private val aiProvider: AiProvider,
     private val diagnostics: GeminiDiagnostics,
+    private val scanResultHolder: ScanResultHolder,
 ) : ViewModel() {
 
     private val models = MutableStateFlow(ModelsState())
@@ -79,6 +83,7 @@ class SettingsViewModel @Inject constructor(
             aiUsage = usage,
             availableModels = modelsState.list,
             probes = modelsState.probes,
+            lastRecognisedText = scanResultHolder.lastRecognisedText,
             probing = modelsState.probing,
             isLoadingModels = modelsState.loading,
             modelsError = modelsState.error,

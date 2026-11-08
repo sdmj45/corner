@@ -28,6 +28,8 @@ import com.thecorner.presentation.giftcards.CodeDisplayScreen
 import com.thecorner.presentation.scanner.CameraMode
 import com.thecorner.presentation.scanner.CameraScreen
 import com.thecorner.presentation.scanner.ScanScreen
+import com.thecorner.domain.model.CardFilterPreset
+import com.thecorner.presentation.balance.BalanceCheckScreen
 import com.thecorner.presentation.family.FamilyScreen
 import com.thecorner.presentation.settings.SettingsScreen
 import com.thecorner.presentation.transactions.HistoryScreen
@@ -37,13 +39,18 @@ fun CornerApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
-    val isTopLevel = TopLevelDestination.entries.any { it.route == currentRoute }
+    // Compared without the query part. The card list is declared as
+    // "cards?filter={filter}", so a plain equality test said it was not a
+    // top-level destination and hid the bottom bar entirely — leaving no way
+    // back to the home screen.
+    val baseRoute = currentRoute?.substringBefore('?')
+    val isTopLevel = TopLevelDestination.entries.any { it.route == baseRoute }
 
     Scaffold(
         bottomBar = {
             if (isTopLevel) {
                 CornerBottomBar(
-                    currentRoute = currentRoute,
+                    currentRoute = baseRoute,
                     onNavigate = { destination ->
                         navController.navigate(destination.route) {
                             popUpTo(Routes.HOME) { saveState = true }
@@ -89,15 +96,24 @@ private fun CornerNavHost(navController: NavHostController) {
             HomeScreen(
                 onCardClick = { navController.navigate(Routes.cardDetail(it)) },
                 onAddCard = { navController.navigate(Routes.CARD_NEW) },
-                onSeeAllCards = { navController.navigate(Routes.CARDS) },
+                onOpenCards = { preset -> navController.navigate(Routes.cards(preset)) },
                 onScan = { navController.navigate(Routes.SCAN) },
                 onAskAssistant = { navController.navigate(Routes.ASSISTANT) },
             )
         }
 
-        composable(Routes.CARDS) {
+        composable(
+            route = Routes.CARDS_ROUTE,
+            arguments = listOf(
+                navArgument(Routes.ARG_FILTER) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+            ),
+        ) { entry ->
             CardListScreen(
-                initialScope = CardScope.LIVE,
+                preset = CardFilterPreset.fromRoute(entry.arguments?.getString(Routes.ARG_FILTER)),
                 onCardClick = { navController.navigate(Routes.cardDetail(it)) },
                 onAddCard = { navController.navigate(Routes.CARD_NEW) },
             )
@@ -169,6 +185,13 @@ private fun CornerNavHost(navController: NavHostController) {
         }
 
         composable(
+            route = Routes.CARD_BALANCE,
+            arguments = listOf(navArgument(Routes.ARG_CARD_ID) { type = NavType.StringType }),
+        ) {
+            BalanceCheckScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(
             route = Routes.CARD_DETAIL,
             arguments = listOf(navArgument(Routes.ARG_CARD_ID) { type = NavType.StringType }),
         ) {
@@ -176,6 +199,7 @@ private fun CornerNavHost(navController: NavHostController) {
                 onBack = { navController.popBackStack() },
                 onEdit = { cardId -> navController.navigate(Routes.cardEdit(cardId)) },
                 onShowCode = { cardId -> navController.navigate(Routes.cardCode(cardId)) },
+                onCheckBalance = { cardId -> navController.navigate(Routes.cardBalance(cardId)) },
                 onDeleted = { navController.popBackStack() },
             )
         }

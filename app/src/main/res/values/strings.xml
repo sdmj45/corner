@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Langue par défaut de l'application : français. -->
 <resources>
-    <string name="app_name">The Corner</string>
+    <string name="app_name">The Corner Manager</string>
 
     <!-- Navigation -->
     <string name="nav_home">Accueil</string>
@@ -448,4 +448,37 @@
     <string name="family_step_upload_ledger">envoi du journal</string>
     <string name="settings_ai_diagnose">Diagnostiquer la connexion</string>
     <string name="settings_ai_diagnose_running">Trois essais en cours, jusqu’à 30 s chacun…</string>
+    <string name="family_step_download_deletions">lecture des suppressions</string>
+    <string name="family_step_upload_deletions">envoi des suppressions</string>
+    <string name="action_select_all">Tout sélectionner</string>
+    <string name="cards_delete_confirm_title">Supprimer définitivement ?</string>
+    <string name="cards_delete_confirm_body">Les cartes, leurs numéros, leurs codes PIN et tout leur historique seront effacés, sur cet appareil et pour les autres membres. Cette action est irréversible.</string>
+    <plurals name="cards_selected">
+        <item quantity="one">%1$d carte sélectionnée</item>
+        <item quantity="other">%1$d cartes sélectionnées</item>
+    </plurals>
+    <string name="balance_title">Solde</string>
+    <string name="balance_no_site">Aucune page de consultation connue pour %1$s. Vous pouvez demander le solde en magasin.</string>
+    <string name="balance_needs_account">Cette enseigne demande de se connecter à votre compte chez elle : le numéro et le code PIN ne suffisent pas.</string>
+    <string name="balance_captcha_notice">Cette page vérifie qu’un humain est présent. C’est à vous de répondre à cette vérification.</string>
+    <string name="balance_unlock">Afficher mes identifiants</string>
+    <string name="balance_copy_number">Copier le numéro</string>
+    <string name="balance_copy_pin">Copier le PIN</string>
+    <string name="balance_copied">Copié. Appuyez longuement dans le champ pour coller.</string>
+    <string name="balance_record_hint">Recopiez le solde affiché par l’enseigne. Il sera enregistré comme solde confirmé par le marchand, distinct d’une estimation.</string>
+    <string name="balance_amount_label">Solde affiché</string>
+    <string name="balance_record_action">Enregistrer ce solde</string>
+    <string name="balance_recorded">Solde confirmé enregistré.</string>
+    <string name="balance_check_action">Vérifier le solde en ligne</string>
+    <string name="balance_autofill">Remplir automatiquement</string>
+    <string name="balance_filled">Champs remplis. Vérifiez avant de valider.</string>
+    <string name="balance_not_filled">Champs non reconnus sur cette page. Utilisez les boutons de copie.</string>
+    <string name="home_by_expiration">À utiliser en premier</string>
+    <string name="settings_section_scan_debug">Dernière analyse d’image</string>
+    <string name="settings_scan_debug_body">Texte reconnu lors du dernier scan, numéros de carte et codes PIN retirés. À envoyer en cas de carte mal lue.</string>
+    <string name="settings_scan_debug_copy">Copier le texte reconnu</string>
+    <string name="history_remove_title">Annuler cette écriture ?</string>
+    <string name="history_remove_body">Le solde sera recalculé sans elle. Si l’écriture a déjà été partagée, elle reste visible et une correction est ajoutée — le journal partagé ne se réécrit pas.</string>
+    <string name="history_removed">Écriture supprimée.</string>
+    <string name="history_reversed">Écriture conservée, correction ajoutée.</string>
 </resources>

@@ -39,6 +39,10 @@ interface GiftCardDao {
     @Query("SELECT * FROM gift_cards WHERE syncState != 'SYNCED'")
     suspend fun getPendingCards(): List<GiftCardEntity>
 
+    /** Identifiers present locally, to check a foreign key before inserting. */
+    @Query("SELECT id FROM gift_cards")
+    suspend fun allIds(): List<String>
+
     /** How much is waiting to be published. Drives the sync trigger. */
     @Query("SELECT COUNT(*) FROM gift_cards WHERE syncState != 'SYNCED'")
     fun observePendingCount(): Flow<Int>
@@ -76,6 +80,9 @@ interface GiftCardDao {
 
     @Query("SELECT * FROM gift_cards WHERE status IN ('ACTIVE', 'INACTIVE')")
     suspend fun getLiveCards(): List<GiftCardEntity>
+
+    @Query("SELECT * FROM gift_cards WHERE status = :status")
+    suspend fun getByStatus(status: String): List<GiftCardEntity>
 
     @Query("DELETE FROM gift_cards WHERE id = :id")
     suspend fun deleteById(id: String): Int

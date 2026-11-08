@@ -1,5 +1,7 @@
 package com.thecorner.fake
 
+import com.thecorner.domain.model.SyncState
+import com.thecorner.core.utils.Money
 import com.thecorner.core.utils.DomainError
 import com.thecorner.core.utils.DomainResult
 import com.thecorner.data.repository.BalanceProjection
@@ -51,6 +53,9 @@ class FakeGiftCardRepository : GiftCardRepository {
 
     override suspend fun getCardsByIds(ids: Collection<String>): List<GiftCard> =
         ids.mapNotNull { cards.value[it] }
+
+    override suspend fun getEmptiedCards(): List<GiftCard> =
+        cards.value.values.filter { it.status == CardStatus.EMPTY }
 
     override suspend fun getLiveCards(): List<GiftCard> =
         cards.value.values.filter { it.status.isLive }
@@ -125,6 +130,33 @@ class FakeTransactionRepository(
     override suspend fun getTransactions(giftCardId: String): List<GiftCardTransaction> =
         ledger.value.filter { it.giftCardId == giftCardId }.sortedBy { it.occurredAt }
 
+    override suspend fun getTransaction(transactionId: String): GiftCardTransaction? =
+        ledger.value.firstOrNull { it.id == transactionId }
+
+    /** Mirrors the real rule: only an unpublished row can actually go. */
+    override suspend fun removeUnpublishedTransaction(
+        transactionId: String,
+    ): DomainResult<Boolean> {
+        val row = ledger.value.firstOrNull { it.id == transactionId }
+            ?: return DomainResult.Failure(DomainError.TransactionNotFound)
+        if (row.syncState == SyncState.SYNCED) return DomainResult.Success(false)
+        ledger.value = ledger.value - row
+        recomputeBalance(row.giftCardId)
+        return DomainResult.Success(true)
+    }
+
+    override suspend fun balanceWithout(
+        giftCardId: String,
+        transactionId: String,
+    ): DomainResult<Money> {
+        val card = giftCardRepository.getCard(giftCardId)
+            ?: return DomainResult.Failure(DomainError.CardNotFound)
+        val remaining = getTransactions(giftCardId).filterNot { it.id == transactionId }
+        return DomainResult.Success(
+            BalanceProjection.compute(remaining, card.originalAmount.currency),
+        )
+    }
+
     override suspend fun appendTransaction(
         transaction: GiftCardTransaction,
     ): DomainResult<GiftCardTransaction> {
@@ -152,8 +184,11 @@ class FakeTransactionRepository(
     override suspend fun recomputeBalance(giftCardId: String): DomainResult<Unit> {
         val card = giftCardRepository.getCard(giftCardId)
             ?: return DomainResult.Failure(DomainError.CardNotFound)
+        val ledger = getTransactions(giftCardId)
+        // Mirrors the real rule: an empty ledger leaves the balance alone.
+        if (ledger.isEmpty()) return DomainResult.Success(Unit)
         val balance = BalanceProjection.compute(
-            getTransactions(giftCardId),
+            ledger,
             card.originalAmount.currency,
         )
         giftCardRepository.put(card.copy(remainingBalance = balance))

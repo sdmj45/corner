@@ -16,6 +16,7 @@ import javax.inject.Singleton
 
 @Singleton
 class OcrRepositoryImpl @Inject constructor(
+    private val scanResultHolder: ScanResultHolder,
     private val imageLoader: ImageLoader,
     private val textSource: MlKitTextRecognitionSource,
     private val barcodeSource: MlKitBarcodeSource,
@@ -45,10 +46,15 @@ class OcrRepositoryImpl @Inject constructor(
             val bitmap = imageLoader.load(imageUri.toUri())
                 ?: return@withContext DomainResult.Failure(DomainError.ImageUnreadable)
             domainCatching {
+                val document = textSource.recognize(bitmap)
+                // Kept, redacted, so a misread card can be diagnosed from
+                // what was actually recognised rather than from what the
+                // line breaks were assumed to be.
+                scanResultHolder.recordRecognisedText(document.lines.map { it.text })
                 ImageAnalysis(
-                    document = textSource.recognize(bitmap),
-                    // Une image sans code n'est pas une erreur : beaucoup de
-                    // cartes n'en portent pas.
+                    document = document,
+                    // An image with no code is not an error: plenty of cards
+                    // do not carry one.
                     codes = runCatching { barcodeSource.scan(bitmap) }.getOrDefault(emptyList()),
                 )
             }

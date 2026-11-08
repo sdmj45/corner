@@ -2,6 +2,7 @@ package com.thecorner.data.repository
 
 import androidx.room.withTransaction
 import com.thecorner.core.utils.CurrencyCode
+import com.thecorner.core.utils.Money
 import com.thecorner.core.utils.DomainError
 import com.thecorner.core.utils.DomainResult
 import com.thecorner.core.utils.domainCatching
@@ -97,6 +98,48 @@ class TransactionRepositoryImpl @Inject constructor(
             }.let(::mapCardNotFound)
         }
 
+    override suspend fun getTransaction(transactionId: String): GiftCardTransaction? =
+        withContext(ioDispatcher) {
+            transactionDao.getById(transactionId)?.let(TransactionMapper::toDomain)
+        }
+
+    override suspend fun removeUnpublishedTransaction(
+        transactionId: String,
+    ): DomainResult<Boolean> = withContext(ioDispatcher) {
+        domainCatching {
+            database.withTransaction {
+                val row = transactionDao.getById(transactionId)
+                    ?: throw NoSuchElementException("Transaction introuvable")
+                val removed = transactionDao.deleteUnsyncedById(transactionId) > 0
+                if (removed) {
+                    val card = giftCardDao.getById(row.giftCardId)
+                        ?: throw NoSuchElementException("Carte introuvable")
+                    applyProjection(
+                        giftCardId = row.giftCardId,
+                        currency = CurrencyCode.fromIsoOrDefault(card.currency),
+                        updatedAtMillis = System.currentTimeMillis(),
+                    )
+                }
+                removed
+            }
+        }.let(::mapCardNotFound)
+    }
+
+    override suspend fun balanceWithout(
+        giftCardId: String,
+        transactionId: String,
+    ): DomainResult<Money> = withContext(ioDispatcher) {
+        domainCatching {
+            val card = giftCardDao.getById(giftCardId)
+                ?: throw NoSuchElementException("Carte introuvable")
+            val currency = CurrencyCode.fromIsoOrDefault(card.currency)
+            val ledger = transactionDao.getForCardChronological(giftCardId)
+                .filterNot { it.id == transactionId }
+                .map(TransactionMapper::toDomain)
+            BalanceProjection.compute(ledger, currency)
+        }.let(::mapCardNotFound)
+    }
+
     private suspend fun applyProjection(
         giftCardId: String,
         currency: CurrencyCode,
@@ -104,6 +147,17 @@ class TransactionRepositoryImpl @Inject constructor(
     ) {
         val ledger = transactionDao.getForCardChronological(giftCardId)
             .map(TransactionMapper::toDomain)
+
+        // An empty ledger says nothing about the balance, so the balance is
+        // left exactly as it is.
+        //
+        // Projecting an empty list yields zero, and writing that zero would
+        // empty a card that simply has no recorded movements — a card synced
+        // from another device before its ledger arrived, or one whose only
+        // entry was just undone. A card wrongly shown as empty gets archived
+        // and stops being used while it still holds money.
+        if (ledger.isEmpty()) return
+
         val balance = BalanceProjection.compute(ledger, currency)
         giftCardDao.updateProjectedBalance(
             id = giftCardId,

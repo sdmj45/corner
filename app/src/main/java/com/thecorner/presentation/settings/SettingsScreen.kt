@@ -28,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -160,6 +162,32 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             AiSection(state = state, viewModel = viewModel, onOpenAssistant = onOpenAssistant)
+
+            // Shown only when a scan has happened. The text is already
+            // stripped of card numbers and PINs, so it is safe to send.
+            state.lastRecognisedText?.let { text ->
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                SectionHeader(title = stringResource(R.string.settings_section_scan_debug))
+                Text(
+                    text = stringResource(R.string.settings_scan_debug_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                val clipboard = LocalClipboardManager.current
+                Button(
+                    onClick = { clipboard.setText(AnnotatedString(text)) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) { Text(stringResource(R.string.settings_scan_debug_copy)) }
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionHeader(title = stringResource(R.string.settings_section_about))

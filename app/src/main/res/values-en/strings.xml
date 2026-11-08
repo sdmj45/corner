@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">The Corner</string>
+    <string name="app_name">The Corner Manager</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_cards">My cards</string>
@@ -424,4 +424,37 @@
     <string name="family_step_upload_ledger">sending ledger</string>
     <string name="settings_ai_diagnose">Diagnose the connection</string>
     <string name="settings_ai_diagnose_running">Three probes running, up to 30 s each…</string>
+    <string name="family_step_download_deletions">reading deletions</string>
+    <string name="family_step_upload_deletions">sending deletions</string>
+    <string name="action_select_all">Select all</string>
+    <string name="cards_delete_confirm_title">Delete permanently?</string>
+    <string name="cards_delete_confirm_body">The cards, their numbers, their PINs and their whole history will be erased, on this device and for the other members. This cannot be undone.</string>
+    <plurals name="cards_selected">
+        <item quantity="one">%1$d card selected</item>
+        <item quantity="other">%1$d cards selected</item>
+    </plurals>
+    <string name="balance_title">Balance</string>
+    <string name="balance_no_site">No known balance page for %1$s. You can ask for the balance in store.</string>
+    <string name="balance_needs_account">This merchant requires signing in to your account with them: the number and PIN are not enough.</string>
+    <string name="balance_captcha_notice">This page checks that a human is present. Answering that check is up to you.</string>
+    <string name="balance_unlock">Unlock my credentials</string>
+    <string name="balance_copy_number">Copy the number</string>
+    <string name="balance_copy_pin">Copy the PIN</string>
+    <string name="balance_copied">Copied. Long-press the field to paste.</string>
+    <string name="balance_record_hint">Copy out the balance the merchant showed. It is recorded as a merchant-confirmed balance, distinct from an estimate.</string>
+    <string name="balance_amount_label">Balance shown</string>
+    <string name="balance_record_action">Record this balance</string>
+    <string name="balance_recorded">Confirmed balance recorded.</string>
+    <string name="balance_check_action">Check the balance online</string>
+    <string name="balance_autofill">Fill in automatically</string>
+    <string name="balance_filled">Fields filled. Check them before submitting.</string>
+    <string name="balance_not_filled">Fields not recognised on this page. Use the copy buttons.</string>
+    <string name="home_by_expiration">Use these first</string>
+    <string name="settings_section_scan_debug">Last image analysis</string>
+    <string name="settings_scan_debug_body">Text recognised during the last scan, with card numbers and PINs removed. Send it when a card was misread.</string>
+    <string name="settings_scan_debug_copy">Copy the recognised text</string>
+    <string name="history_remove_title">Undo this entry?</string>
+    <string name="history_remove_body">The balance will be recomputed without it. If the entry has already been shared it stays visible and a correction is added — a shared ledger is not rewritten.</string>
+    <string name="history_removed">Entry deleted.</string>
+    <string name="history_reversed">Entry kept, correction added.</string>
 </resources>

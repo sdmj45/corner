@@ -43,6 +43,47 @@ object GiftCardTextParser {
         "cheque cadeau de",
     )
 
+    /**
+     * Lines whose amounts belong to the issuer, not to the card.
+     *
+     * Every one of these comes from the legal footer printed on French
+     * vouchers. Without them the share capital of the issuing company — a
+     * round, very large number — wins any "largest amount" contest.
+     */
+    private val legalNoise = listOf(
+        "capital",
+        "rcs ",
+        "siege social",
+        "siren",
+        "siret",
+        "tva intracommunautaire",
+        // Phrasing used to state the range a card may be loaded with, never
+        // the amount actually on it.
+        "epuisement",
+        "montant credite",
+        "rechargeable",
+        "orias",
+    )
+
+    /**
+     * Longest line still treated as a caption rather than prose.
+     *
+     * A caption is "D'un montant de :". Anything much longer is a sentence
+     * from the terms, where the same words carry no promise about this card.
+     */
+    private const val MAX_CAPTION_LENGTH = 48
+
+    /**
+     * Longest line still considered to hold nothing but an amount.
+     *
+     * "51,00 €" is seven characters; "1 234,56 €" is ten. Anything longer is
+     * a sentence that happens to mention a figure.
+     */
+    private const val STANDALONE_MAX = 16
+
+    /** Beyond this, an amount is far likelier to be legal text than a card. */
+    private const val MAX_PLAUSIBLE_MINOR = 1_000_000L
+
     /** Lignes qui ne peuvent pas être un nom d'enseigne. */
     private val merchantNoise = listOf(
         "carte cadeau",
@@ -54,6 +95,18 @@ object GiftCardTextParser {
         "http",
         "service client",
         "merci",
+        // Chrome from the app the screenshot was taken in. These lines sit
+        // at the very top, above the card itself, so the fallback "first
+        // meaningful line" rule picked them: a Bricomarché voucher came back
+        // named "Détail de votre commande".
+        "detail de votre comman",
+        "votre commande",
+        "commande est validee",
+        "telecharger",
+        "copier vos codes",
+        "actions rapides",
+        "reduc factory",
+        "partager la commande",
     )
 
     fun parse(
@@ -161,19 +214,66 @@ object GiftCardTextParser {
         lines: List<String>,
         normalizedLines: List<String>,
     ): Pair<ExtractedField<Money>?, ExtractedField<Money>?> {
-        data class Candidate(val money: Money, val line: String, val normalized: String)
+        data class Candidate(
+            val money: Money,
+            val line: String,
+            val normalized: String,
+            val index: Int,
+        )
 
-        val candidates = lines.flatMapIndexed { index, rawLine ->
+        val allCandidates = lines.flatMapIndexed { index, rawLine ->
             val normalized = normalizedLines.getOrElse(index) { rawLine.lowercase() }
-            FrenchAmountParser.findAll(rawLine).map { Candidate(it.money, rawLine, normalized) }
+            FrenchAmountParser.findAll(rawLine)
+                .map { Candidate(it.money, rawLine, normalized, index) }
+        }
+
+        // Legal boilerplate carries amounts that have nothing to do with the
+        // card: a Decathlon voucher footer announces the issuer's share
+        // capital of 1 000 000 €, which beat the card's own 44 € as soon as
+        // the largest amount was taken. These lines are discarded outright.
+        val candidates = allCandidates.filterNot { c ->
+            legalNoise.any { c.normalized.contains(it) }
         }
         if (candidates.isEmpty()) return null to null
 
+        val occupiedLines = candidates.map { it.index }.toSet()
+
+        /**
+         * The text a label may be read from: the amount's own line, plus the
+         * line above when that one holds no amount of its own.
+         *
+         * Vouchers lay these out as a table — the caption on one line, the
+         * figure on the next — so a label-on-the-same-line rule finds nothing
+         * and falls through to guessing.
+         */
+        fun labelText(c: Candidate): String {
+            val previous = normalizedLines.getOrNull(c.index - 1).orEmpty()
+            val borrowable = previous.isNotBlank() && (c.index - 1) !in occupiedLines
+            return if (borrowable) c.normalized + " " + previous else c.normalized
+        }
+
+        /**
+         * Whether this line can carry a caption at all.
+         *
+         * Terms and conditions are full of words that look like captions.
+         * A Bricomarché voucher reads "jusqu'a epuisement du montant credite
+         * (de 10€ a 150€)" — it contains "montant", so it was taken as the
+         * face value and the card became worth 10 € instead of the 51 €
+         * printed above in large type.
+         *
+         * Two things separate a caption from prose: a caption is short, and
+         * it introduces one figure rather than a range.
+         */
+        fun canCarryLabel(c: Candidate): Boolean {
+            val amountsOnLine = allCandidates.count { it.index == c.index }
+            return c.normalized.length <= MAX_CAPTION_LENGTH && amountsOnLine < 2
+        }
+
         val labelledRemaining = candidates.firstOrNull { c ->
-            remainingMarkers.any { c.normalized.contains(it) }
+            canCarryLabel(c) && remainingMarkers.any { labelText(c).contains(it) }
         }
         val labelledOriginal = candidates.firstOrNull { c ->
-            originalMarkers.any { c.normalized.contains(it) }
+            canCarryLabel(c) && originalMarkers.any { labelText(c).contains(it) }
         }
 
         var original = labelledOriginal?.let {
@@ -184,10 +284,28 @@ object GiftCardTextParser {
         }
 
         if (original == null) {
-            val largest = candidates.maxByOrNull { it.money.minorUnits }!!
+            // Among plausible amounts first. A gift card is not worth tens of
+            // thousands of euros, and an outsized figure almost always comes
+            // from text that is not about the card at all.
+            val plausible = candidates.filter { it.money.minorUnits <= MAX_PLAUSIBLE_MINOR }
+
+            // Then, by how the amount is laid out rather than by its size.
+            //
+            // A face value is printed on its own, in large type: its line is
+            // the amount and nothing else. Amounts quoted in the terms sit
+            // inside sentences. Taking the largest figure made a Bricomarché
+            // voucher worth 150 € — the top of the range its conditions say
+            // the card may be loaded with — while 51,00 € stood alone above.
+            //
+            // Layout survives what wording does not: the sentence wraps
+            // across lines differently on every screen, so a rule based on
+            // the words next to the figure misses it half the time.
+            val standalone = plausible.filter { it.normalized.trim().length <= STANDALONE_MAX }
+            val pool = standalone.ifEmpty { plausible.ifEmpty { candidates } }
+            val largest = pool.maxByOrNull { it.money.minorUnits }!!
             original = ExtractedField(
                 value = largest.money,
-                confidence = if (candidates.size == 1) {
+                confidence = if (pool.size == 1) {
                     ExtractionConfidence.MEDIUM
                 } else {
                     ExtractionConfidence.LOW

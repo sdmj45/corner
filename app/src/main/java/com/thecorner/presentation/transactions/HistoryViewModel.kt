@@ -1,5 +1,12 @@
 package com.thecorner.presentation.transactions
 
+import com.thecorner.core.utils.DomainResult
+import com.thecorner.domain.usecase.RemoveTransactionUseCase
+import com.thecorner.domain.usecase.RemovalOutcome
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thecorner.domain.model.CardScope
@@ -34,7 +41,22 @@ data class HistoryUiState(
 class HistoryViewModel @Inject constructor(
     transactionRepository: TransactionRepository,
     giftCardRepository: GiftCardRepository,
+    private val removeTransaction: RemoveTransactionUseCase,
 ) : ViewModel() {
+
+    private val _lastOutcome = MutableStateFlow<RemovalOutcome?>(null)
+
+    /** What the last removal actually did, so the user is told which. */
+    val lastOutcome: StateFlow<RemovalOutcome?> = _lastOutcome.asStateFlow()
+
+    fun remove(transactionId: String) = viewModelScope.launch {
+        val result = removeTransaction(transactionId)
+        _lastOutcome.value = (result as? DomainResult.Success)?.value
+    }
+
+    fun acknowledgeOutcome() {
+        _lastOutcome.value = null
+    }
 
     val uiState = combine(
         transactionRepository.observeRecentTransactions(MAX_ENTRIES),

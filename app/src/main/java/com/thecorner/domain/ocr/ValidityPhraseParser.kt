@@ -91,7 +91,28 @@ object ValidityPhraseParser {
             }
         }
 
-        // 2. Durée relative (« 12 mois après activation »).
+        // 2. An explicit date printed on the card.
+        //
+        // Ahead of any relative rule, and deliberately. A voucher shows its
+        // own date in large type and repeats a generic "valid 12 months from
+        // activation" in the small print; the printed date is the one already
+        // worked out, needs no activation date to be usable, and cannot be
+        // computed wrongly. Taking the relative rule first made a Bricomarché
+        // card expire on a date of our own invention while the correct one —
+        // 24/10/2027 — was printed right there.
+        normalizedLines.forEach { line ->
+            if (expiryKeywords.none { line.contains(it) }) return@forEach
+            FrenchDateParser.findAll(line).maxByOrNull { it.date }?.let { match ->
+                return ValidityMatch(
+                    ValidityRule.FixedDate(match.date),
+                    ExtractionConfidence.HIGH,
+                    line.trim(),
+                )
+            }
+        }
+
+        // 3. Relative duration ("12 months after activation"), used only when
+        //    no date was printed.
         normalizedLines.forEach { line ->
             if (relativeMarkers.none { line.contains(it) }) return@forEach
             monthsPattern.find(line)?.groupValues?.get(1)?.toIntOrNull()
@@ -114,19 +135,7 @@ object ValidityPhraseParser {
                 }
         }
 
-        // 3. Date explicite introduite par un mot-clé d'expiration.
-        normalizedLines.forEach { line ->
-            if (expiryKeywords.none { line.contains(it) }) return@forEach
-            FrenchDateParser.findAll(line).maxByOrNull { it.date }?.let { match ->
-                return ValidityMatch(
-                    ValidityRule.FixedDate(match.date),
-                    ExtractionConfidence.HIGH,
-                    line.trim(),
-                )
-            }
-        }
-
-        // 4. Durée relative sans marqueur explicite : « valable 12 mois ».
+        // 4. Relative duration with no explicit marker: "valable 12 mois".
         normalizedLines.forEach { line ->
             if (!line.contains("valab") && !line.contains("validite")) return@forEach
             monthsPattern.find(line)?.groupValues?.get(1)?.toIntOrNull()
